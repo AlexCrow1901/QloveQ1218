@@ -1,0 +1,2443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>秦梧的手机</title>
+<style>
+@font-face {
+  font-family: "ShouJin";
+  src: url("./fonts/shoujin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: "ShouJin", "STKaiti", "KaiTi", serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: #E6E0D4;
+  color: #3A352C;
+}
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- phone shell ---------- */
+.screen {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  background: #E6E0D4;
+  color: #3A352C;
+}
+.phone {
+  position: relative;
+  width: 480px;
+  height: min(860px, 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #FCFAF5;
+  border: 1px solid #D6CDBB;
+  border-radius: 30px;
+  box-shadow: 0 18px 46px rgba(70,60,42,.14);
+  transition: background-color .5s ease, border-color .5s ease;
+}
+.status {
+  flex: 0 0 auto;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px 0 26px;
+  border-bottom: 1px solid #EDE6D7;
+  font-size: 13px;
+  letter-spacing: .14em;
+  color: #7C7464;
+  background: #FCFAF5;
+}
+.willow-meter { display: flex; align-items: center; gap: 7px; letter-spacing: 0; }
+.willow-icons { display: flex; gap: 3px; }
+.willow { width: 17px; height: 17px; overflow: visible; }
+.willow .stem { fill: none; stroke: #8B9A78; stroke-width: 1.4; stroke-linecap: round; }
+.willow .leaf { fill: #A9B79A; }
+.willow.is-broken .stem { stroke: #C7BEAC; stroke-dasharray: 3 2; }
+.willow.is-broken .leaf { fill: #DED6C6; }
+.willow-count { font-size: 11px; color: #9A9282; }
+
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+}
+.stage::-webkit-scrollbar { width: 5px; }
+.stage::-webkit-scrollbar-thumb { background: rgba(120,110,90,.16); }
+.sheet {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  padding: 38px 32px 32px 88px;
+  background: #FCFAF5;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  left: 60px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #EDE6D7;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 22px;
+  margin-bottom: 42px;
+}
+.title { font-size: 15px; letter-spacing: .3em; color: #7C7464; }
+.rule  { width: 26px; height: 1px; background: #E0D8C8; }
+
+.bottom {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 12px 24px 18px;
+  background: #FCFAF5;
+  border-top: 1px solid #DED7C8;
+}
+.bottom-inner { width: 100%; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- shared paper controls ---------- */
+.paper-btn {
+  border: 1px solid #E2DBCC;
+  border-radius: 0;
+  background: #FDFBF7;
+  color: #4A4437;
+  font-size: 15px;
+  letter-spacing: .18em;
+  padding: 10px 28px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.paper-btn:hover {
+  background: #FFFFFF;
+  border-color: #BEB5A1;
+  color: #2E2920;
+}
+
+/* ---------- lock ---------- */
+.lock-wrap { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 4px 0 22px; }
+.lock-box { width: 100%; max-width: 340px; }
+.lock-label { display: block; font-size: 13px; letter-spacing: .45em; color: #8A8272; margin-bottom: 26px; }
+.lock-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #D8D0C0;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+  font-size: 21px;
+  letter-spacing: .28em;
+  padding: 10px 2px 12px;
+  color: #3A352C;
+  -webkit-appearance: none;
+}
+.lock-input::placeholder { color: #CFC7B6; letter-spacing: .18em; }
+.lock-input:focus { border-bottom-color: #A89E8A; }
+.lock-hint {
+  min-height: 3.8em;
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #6E6656;
+  letter-spacing: .04em;
+}
+.lock-action { margin-top: 20px; }
+
+/* ---------- lock screen (iPhone lock style) ---------- */
+.lock-phone {
+  background-image: url("./assets/lock-bg.jpeg");
+  background-size: cover;
+  background-position: center;
+}
+.lock-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 50px 24px;
+  text-align: center;
+}
+.lock-app-name {
+  font-size: 34px;
+  letter-spacing: .16em;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0,0,0,.6);
+  font-weight: 400;
+}
+.lock-icon {
+  width: 54px;
+  height: 54px;
+  stroke: rgba(255,255,255,.92);
+  fill: none;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 2px 10px rgba(0,0,0,.55));
+}
+.lock-sub { margin: 0; font-size: 15px; letter-spacing: .3em; text-indent: .3em; color: rgba(255,255,255,.85); text-shadow: 0 1px 6px rgba(0,0,0,.55); font-weight: 400; }
+.lock-input-area {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 18px calc(26px + env(safe-area-inset-bottom, 0px));
+}
+.lock-phone .lock-wrap { min-height: 0; padding: 0; }
+.lock-phone .lock-wrap > .lock-box { max-width: 340px; }
+.lock-phone .lock-box {
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 16px 20px 18px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 10px 34px rgba(0,0,0,.28);
+}
+.lock-phone .lock-label { text-align: center; }
+.lock-phone .lock-input { text-align: center; border: 0; border-bottom: 1px solid #E4DECF; }
+.lock-phone .lock-input:focus { border-bottom-color: #A89E8A; }
+.lock-phone .lock-hint { text-align: center; }
+.lock-phone .lock-action { text-align: center; }
+
+/* chat-style meme bubble */
+.meme-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; }
+.meme-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  object-fit: cover;
+  background: #F6F1E7;
+  border: 1px solid #E6DFD0;
+}
+.meme-lines { padding-top: 2px; }
+.meme-line { margin: 0; font-size: 14px; line-height: 1.9; color: #5E5748; letter-spacing: .03em; }
+.meme-line + .meme-line { margin-top: 2px; }
+
+/* ---------- willow wish scenes ---------- */
+.story-overlay {
+  position: absolute;
+  inset: 46px 0 0;
+  z-index: 10;
+  background: #FCFAF5;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.story-row { display: flex; align-items: center; gap: 18px; }
+.story-figure {
+  width: 150px;
+  height: 210px;
+  flex: 0 0 150px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.story-figure.avatar {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  object-fit: cover;
+  background: #F6F1E7;
+  border: 1px solid #E6DFD0;
+}
+.story-text {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.95;
+  color: #3A352C;
+  letter-spacing: .03em;
+}
+
+/* ---------- dialogs ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(30,26,20,.24);
+}
+.modal-card {
+  width: min(420px, 100%);
+  padding: 32px 34px 28px;
+  background: #FDFBF7;
+  border: 1px solid #D8D0C0;
+  box-shadow: 0 20px 60px rgba(40,32,20,.18);
+}
+.modal-text { margin: 0 0 28px; font-size: 17px; line-height: 1.9; color: #3A352C; }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ---------- video gate ---------- */
+.video-wrap { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px 0 28px; }
+.video-frame {
+  width: 100%;
+  background: #F3EFE7;
+  border: 1px solid #E6DFD0;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.video-frame video { width: 100%; height: 100%; display: block; background: #F3EFE7; object-fit: contain; }
+.video-placeholder {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  color: #B8B0A0; font-size: 14px; letter-spacing: .2em;
+}
+
+/* ---------- questionnaire ---------- */
+.q-wrap { padding: 8px 0 24px; }
+.q-block { margin: 0 0 36px; }
+.q-title { margin: 0 0 18px; font-size: 19px; line-height: 1.95; color: #3A352C; }
+.q-options { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.q-option {
+  border: 1px solid #E2DBCC; border-radius: 0; background: #FDFBF7; color: #4A4437;
+  font-size: 15px; line-height: 1.8; padding: 10px 18px; cursor: pointer; text-align: left;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.q-option:hover { background: #FFFFFF; border-color: #BEB5A1; color: #2E2920; }
+.q-option.is-selected { border-color: #B8AE98; background: #F7F3EA; color: #2E2920; }
+.q-note { font-size: 14px; color: #A49B89; line-height: 1.9; letter-spacing: .06em; }
+
+/* ---------- iPhone home screen ---------- */
+.home-screen .phone { background: #111; }
+.home-screen .status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: calc(46px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: transparent;
+  border-bottom: 0;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.45);
+}
+.home-time { font-size: 19px; letter-spacing: .02em; }
+.home-screen .stage {
+  background-image: url("./assets/wallpaper.jpeg");
+  background-size: cover;
+  background-position: center;
+}
+.home {
+  width: 100%;
+  min-height: 100%;
+  padding: calc(58px + env(safe-area-inset-top, 0px)) 22px calc(70px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.apps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 8px;
+  width: 100%;
+}
+.app {
+  border: 0;
+  background: none;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 4px rgba(0,0,0,.55);
+  cursor: pointer;
+}
+.app:active { opacity: .68; }
+.app-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 13px rgba(0,0,0,.24);
+  border: 1px solid rgba(255,255,255,.18);
+}
+.app-icon svg { width: 36px; height: 36px; }
+.icon-wechat   { background: #07C160; }
+.icon-message  { background: #34C759; }
+.icon-phone    { background: #2FB83C; }
+.icon-browser  { background: #1577F5; }
+.icon-taobao   { background: #FF5000; }
+.icon-photos   { background: #fff; }
+.icon-photos::before {
+  content: "";
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(#f66 0 12.5%, #f9c 0 25%, #fc6 0 37.5%, #9d7 0 50%, #5cc 0 62.5%, #69f 0 75%, #a8f 0 87.5%, #f6a 0);
+  -webkit-mask: radial-gradient(circle, transparent 26%, #000 27%);
+  mask: radial-gradient(circle, transparent 26%, #000 27%);
+}
+.tao { color: #fff; font-size: 30px; line-height: 1; }
+.home-dots { display: flex; gap: 7px; margin-top: 14px; }
+.home-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.5);
+}
+.home-dots .dot.is-active { background: #fff; }
+.home-indicator {
+  position: absolute;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 122px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.8);
+}
+#homeArea { touch-action: none; }
+
+/* ---------- privacy system (style two / ink) ---------- */
+.privacy-view {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  color: #E7DECC;
+  background: #131110 url("./assets/privacy-bg.jpeg") center/cover no-repeat;
+}
+.privacy-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10,9,8,.64), rgba(10,9,8,.36) 42%, rgba(10,9,8,.74));
+}
+.privacy-view > * { position: relative; z-index: 1; }
+.privacy-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 22px 10px;
+  font-size: 13px;
+  letter-spacing: .18em;
+  color: #D8CFBB;
+  text-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
+.privacy-status .home-time { font-size: 17px; letter-spacing: .02em; font-weight: 400; }
+.privacy-lock-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 28px calc(34px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+.privacy-lock-title { margin: 0; font-size: 22px; letter-spacing: .4em; text-indent: .4em; font-weight: 400; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+.fp-btn {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 1px solid rgba(231,222,204,.35);
+  background: rgba(19,17,16,.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.fp-btn:focus-visible { outline: 2px solid #D8C9A3; outline-offset: 4px; }
+.fp-btn.is-holding { border-color: #D8C9A3; }
+.fp-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.fp-ring circle { fill: none; stroke-width: 3; }
+.fp-ring-bg { stroke: rgba(231,222,204,.18); }
+.fp-ring-fg { stroke: #D8C9A3; stroke-linecap: round; stroke-dasharray: 478; stroke-dashoffset: 478; }
+.fp-svg { width: 104px; height: 104px; fill: none; stroke: #E7DECC; stroke-width: 3.2; stroke-linecap: round; opacity: .92; pointer-events: none; }
+.fp-hint { margin: 0; font-size: 15px; letter-spacing: .22em; text-indent: .22em; color: #D8CFBB; min-height: 1.5em; font-weight: 400; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.fp-pct { margin: -10px 0 0; font-size: 13px; color: #A49B89; letter-spacing: .2em; min-height: 1.4em; font-weight: 400; }
+.privacy-exit {
+  margin-top: 4px;
+  border: 1px solid rgba(231,222,204,.4);
+  background: rgba(19,17,16,.45);
+  color: #E7DECC;
+  padding: 8px 22px 8px 26px;
+  font-size: 14px;
+  letter-spacing: .3em;
+  cursor: pointer;
+  border-radius: 999px;
+  font-weight: 400;
+}
+.privacy-exit:active { opacity: .7; }
+.privacy-apps-wrap { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding: 20px 22px 26px; }
+.privacy-apps { display: grid; grid-template-columns: repeat(2, 84px); gap: 28px; justify-content: center; }
+.privacy-app {
+  border: 0;
+  background: none;
+  color: #E7DECC;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 4px rgba(0,0,0,.6);
+  cursor: pointer;
+  font-weight: 400;
+  padding: 2px;
+}
+.privacy-app:active { opacity: .7; }
+.privacy-app-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: rgba(26,24,23,.8);
+  border: 1px solid rgba(231,222,204,.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 13px rgba(0,0,0,.35);
+}
+.privacy-app-icon svg { width: 34px; height: 34px; fill: none; stroke: #E7DECC; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.privacy-home-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+.privacy-swipe-hint { margin: 0; font-size: 12px; color: rgba(231,222,204,.65); letter-spacing: .2em; text-indent: .2em; font-weight: 400; }
+.privacy-app-view {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  background: #131110;
+  color: #E7DECC;
+}
+.privacy-app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px;
+  border-bottom: 1px solid #2A2725;
+}
+.privacy-app-back { border: 0; background: none; color: #E7DECC; font-size: 16px; cursor: pointer; min-width: 64px; text-align: left; font-weight: 400; }
+.privacy-app-title { font-size: 16px; letter-spacing: .18em; text-indent: .18em; font-weight: 400; }
+.privacy-app-bar-tail { width: 64px; }
+.privacy-app-body { flex: 1; overflow-y: auto; padding: 26px 22px; color: #A49B89; font-size: 15px; line-height: 1.9; letter-spacing: .1em; text-align: center; font-weight: 400; }
+.body-forum, .body-notes { padding: 0; text-align: left; overflow: hidden; display: flex; flex-direction: column; }
+
+/* 捉鬼师论坛：参考 X 的暗色信息流，适配 ink 风格二 */
+.x-forum { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; color: #E7DECC; }
+.x-tabs { display: flex; border-bottom: 1px solid #2A2725; flex: 0 0 auto; }
+.x-tab { flex: 1; border: 0; background: none; color: #A49B89; font-size: 15px; padding: 14px 0 12px; cursor: pointer; font-weight: 400; position: relative; }
+.x-tab.is-active { color: #E7DECC; }
+.x-tab.is-active::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); bottom: -1px; width: 56px; height: 4px; border-radius: 4px 4px 0 0; background: #D8C9A3; }
+.x-feed { flex: 1; overflow-y: auto; min-height: 0; }
+.x-post { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #242120; }
+.x-avatar { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: #2B2723; border: 1px solid #3A3632; position: relative; overflow: hidden; }
+.x-avatar::before { content: ""; position: absolute; left: 50%; top: 9px; transform: translateX(-50%); width: 13px; height: 13px; border-radius: 50%; background: #6E6555; }
+.x-avatar::after { content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); width: 26px; height: 20px; border-radius: 50%; background: #6E6555; }
+.x-post-main { flex: 1; min-width: 0; }
+.x-post-head { display: flex; align-items: baseline; gap: 6px; font-size: 14px; white-space: nowrap; overflow: hidden; font-weight: 400; }
+.x-name { color: #E7DECC; }
+.x-handle, .x-time { color: #8A8171; font-size: 13px; }
+.x-post-body { margin: 3px 0 10px; font-size: 15px; line-height: 1.55; color: #D8CFBB; font-weight: 400; }
+.x-actions { display: flex; justify-content: space-between; max-width: 340px; }
+.x-action { border: 0; background: none; color: #8A8171; display: flex; align-items: center; padding: 2px; cursor: pointer; font-weight: 400; }
+.x-action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.x-compose { position: absolute; right: 16px; bottom: 74px; width: 52px; height: 52px; border-radius: 50%; border: 0; background: #D8C9A3; color: #1A1817; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.45); padding: 0; }
+.x-compose svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.x-bottomnav { flex: 0 0 auto; display: flex; border-top: 1px solid #2A2725; background: #131110; padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px)); }
+.x-nav-btn { flex: 1; border: 0; background: none; color: #8A8171; display: flex; justify-content: center; padding: 6px 0; cursor: pointer; }
+.x-nav-btn.is-active { color: #E7DECC; }
+.x-nav-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 笔记：常见笔记 App 列表样式（搜索栏 + 笔记列表 + 底部新建栏），适配 ink */
+.notes-app { display: flex; flex-direction: column; height: 100%; min-height: 0; color: #E7DECC; }
+.notes-search { flex: 0 0 auto; padding: 12px 16px 10px; }
+.notes-search-box { display: flex; align-items: center; gap: 8px; background: #1F1C1A; border: 1px solid #2E2A26; border-radius: 10px; padding: 8px 12px; }
+.notes-search-box svg { width: 17px; height: 17px; fill: none; stroke: #8A8171; stroke-width: 2; stroke-linecap: round; flex: 0 0 auto; }
+.notes-search-box input { flex: 1; min-width: 0; border: 0; background: none; color: #E7DECC; font-size: 15px; outline: none; font-weight: 400; padding: 0; }
+.notes-search-box input::placeholder { color: #6E6555; }
+.notes-list { flex: 1; overflow-y: auto; min-height: 0; border-top: 1px solid #242120; }
+.note-row { padding: 14px 18px; border-bottom: 1px solid #242120; }
+.note-row h3 { margin: 0; font-size: 16px; color: #E7DECC; font-weight: 400; }
+.note-meta { margin: 5px 0 0; font-size: 12.5px; color: #8A8171; font-weight: 400; }
+.note-sk { height: 10px; border-radius: 5px; background: #26221E; margin-top: 9px; }
+.note-sk.w1 { width: 72%; }
+.note-sk.w2 { width: 48%; }
+.note-sk.w3 { width: 60%; }
+.notes-bottombar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #2A2725; padding: 8px 14px 8px 18px; }
+.notes-count { font-size: 13px; color: #8A8171; font-weight: 400; }
+.notes-compose { border: 0; background: none; color: #D8C9A3; cursor: pointer; display: flex; padding: 4px; }
+.notes-compose svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- app views (UI shells, content pending) ---------- */
+.app-view {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #1C1C1E;
+  padding-top: calc(46px + env(safe-area-inset-top, 0px));
+}
+.app-bar {
+  flex: 0 0 auto;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(60,60,67,.12);
+  background: #F7F7F7;
+}
+.app-back {
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  color: #1577F5;
+  font-size: 15px;
+  cursor: pointer;
+}
+.app-title { flex: 1; text-align: center; font-size: 17px; letter-spacing: .06em; }
+.app-bar-tail { width: 52px; text-align: right; font-size: 13px; color: #1577F5; }
+.app-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 68px; }
+.app-footer { flex: 0 0 auto; }
+.app-footer[hidden] { display: none !important; }
+.app-tabbar {
+  flex: 0 0 auto;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  padding-top: 8px;
+  background: rgba(249,249,249,.96);
+  border-top: 1px solid rgba(60,60,67,.14);
+  color: #7F7F7F;
+  font-size: 11px;
+}
+.app-tabbar span, .app-tabbar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 11px;
+  color: inherit;
+  cursor: pointer;
+}
+.app-tabbar .is-active { color: #07C160; }
+.tab-ico { width: 24px; height: 24px; display: block; }
+.ph-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(60,60,67,.09);
+}
+.ph-avatar {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 9px;
+  background: #E5E5EA;
+}
+.ph-avatar.round { border-radius: 50%; }
+.ph-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.ph-line { height: 10px; border-radius: 5px; background: #E5E5EA; }
+.ph-line.short { width: 58%; }
+.ph-note { font-size: 13px; color: #AEAEB2; letter-spacing: .08em; }
+
+/* ---------- WeChat ---------- */
+.app-wechat .app-bar { background: #EDEDED; color: #181818; }
+.app-wechat .app-back { color: #181818; }
+.app-wechat .app-bar-tail { color: #181818; font-size: 20px; width: 52px; }
+.wx-search {
+  margin: 8px 8px 0;
+  height: 36px;
+  border-radius: 6px;
+  background: #fff;
+  color: #B2B2B2;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.wx-chat-row {
+  width: 100%;
+  border: 0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  text-align: left;
+  cursor: pointer;
+  border-bottom: 1px solid #ECECEC;
+}
+.wx-chat-row.is-pinned { background: #F2F2F2; }
+.wx-chat-row:active { background: #E5E5E5; }
+.wx-avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 6px;
+  background: #D8D8D8;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+}
+.wx-avatar.group { background: #4A90A4; font-size: 12px; line-height: 1.2; text-align: center; padding: 4px; }
+.wx-chat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.wx-chat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.wx-name { font-size: 16px; color: #181818; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-time { font-size: 11px; color: #B2B2B2; flex: 0 0 auto; }
+.wx-preview { font-size: 13px; color: #B2B2B2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.2em; }
+.wx-chat-meta { flex: 0 0 auto; font-size: 12px; color: #B2B2B2; }
+.wx-section {
+  padding: 8px 16px 4px;
+  font-size: 13px;
+  color: #888;
+  background: #EDEDED;
+}
+.wx-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #ECECEC;
+  font-size: 16px;
+  color: #181818;
+}
+.wx-contact-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  flex: 0 0 40px;
+}
+.wx-contact-icon.orange { background: #F5A623; }
+.wx-contact-icon.green { background: #07C160; }
+.wx-contact-icon.blue { background: #2782D7; }
+.wx-index {
+  position: absolute;
+  right: 2px;
+  top: 110px;
+  bottom: 70px;
+  width: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  font-size: 10px;
+  color: #555;
+  z-index: 2;
+}
+.wx-discover-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #fff;
+  border-bottom: 1px solid #ECECEC;
+  font-size: 16px;
+  color: #181818;
+}
+.wx-discover-row .wx-disc-ico {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.wx-discover-row .wx-disc-arrow { margin-left: auto; color: #C7C7CC; font-size: 18px; }
+.wx-gap { height: 8px; background: #EDEDED; }
+.wx-me-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px 30px;
+  background: #fff;
+}
+.wx-me-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: 0 0 64px;
+  background: #D8D8D8;
+}
+.wx-me-main { flex: 1; min-width: 0; }
+.wx-me-name { font-size: 20px; color: #181818; margin: 0 0 10px; line-height: 1.3; }
+.wx-me-id { font-size: 14px; color: #7F7F7F; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wx-me-id .wx-disc-arrow { color: #C7C7CC; font-size: 18px; flex: 0 0 auto; }
+.wx-me-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border-bottom: 1px solid #ECECEC;
+  font-size: 16px;
+  color: #181818;
+}
+.wx-me-row .wx-disc-arrow { margin-left: auto; color: #C7C7CC; font-size: 18px; }
+.wx-chat-page { min-height: 100%; background: #EDEDED; padding: 20px 12px; }
+.wx-chat-empty { text-align: center; color: #B2B2B2; font-size: 13px; padding: 28px 0; font-weight: 400; }
+.wx-msg-list { padding: 10px 8px 18px; display: flex; flex-direction: column; gap: 14px; }
+.wx-msg { display: flex; align-items: flex-start; gap: 8px; }
+.wx-msg.mine { flex-direction: row-reverse; }
+.wx-msg-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: 0 0 40px; background: #D8D8D8; }
+.wx-bubble {
+  max-width: min(100%, 340px);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #181818;
+  background: #fff;
+  word-break: break-word;
+  position: relative;
+  font-weight: 400;
+}
+.wx-msg.mine .wx-bubble { background: #95EC69; color: #fff; }
+.wx-bubble.img { padding: 4px; background: #fff; }
+.wx-msg.mine .wx-bubble.img { background: #fff; }
+.wx-bubble img { display: block; max-width: 180px; width: 100%; height: auto; border-radius: 4px; }
+.wx-sticker { width: 120px; }
+.wx-sticker img { display: block; width: 100%; height: auto; }
+.wx-msg-divider { display: flex; justify-content: center; padding: 4px 0 2px; }
+.wx-msg-divider span { display: block; width: 60%; height: 1px; background: #D8D8D8; }
+.wx-msg-content { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.wx-msg.mine .wx-msg-content { align-items: flex-end; }
+.wx-msg-name { font-size: 11px; color: #8A8A8A; margin: 0 0 3px 2px; max-width: min(100%, 340px); word-break: break-word; }
+.wx-msg.mine .wx-msg-name { margin: 0 2px 3px 0; }
+.wx-msg-notice { align-self: center; font-size: 12px; color: #9A9A9A; background: rgba(0,0,0,.05); padding: 3px 10px; border-radius: 4px; }
+.wx-chat-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #F7F7F7;
+  border-top: 1px solid #DCDCDC;
+  min-height: 56px;
+}
+.wx-chat-footer .wx-ico-btn {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid #7F7F7F;
+  border-radius: 50%;
+  background: none;
+  color: #4C4C4C;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.wx-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0 10px;
+  font-size: 15px;
+  outline: none;
+  color: #181818;
+}
+.wx-chat-input::placeholder { color: #B2B2B2; }
+.app-title, .wx-name, .wx-me-name, .wx-contact-row, .wx-discover-row, .wx-me-row { font-weight: 400; }
+.app-message .app-bar { background: #F9F9F9; }
+.app-message .app-body { padding: 14px 16px; }
+/* 信息 app：通知列表行 */
+.msg-item {
+  display: flex;
+  gap: 12px;
+  padding: 13px 2px;
+  border-bottom: 1px solid rgba(60,60,67,.09);
+}
+.msg-avatar {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #E5E5EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #3A352C;
+}
+/* ---------- Messages (iPhone style) ---------- */
+.imsg-search {
+  margin: 10px 16px 8px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(118,118,128,.12);
+  color: #8E8E93;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 400;
+}
+.imsg-search svg { width: 16px; height: 16px; stroke: #8E8E93; fill: none; stroke-width: 2; flex: 0 0 auto; }
+.imsg-list { padding: 0 0 20px; }
+.imsg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 16px 10px 16px;
+  position: relative;
+}
+.imsg-row::after {
+  content: "";
+  position: absolute;
+  left: 76px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(60,60,67,.18);
+}
+.imsg-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 400;
+  background: linear-gradient(180deg, #BFC3CA, #8E949D);
+  margin-top: 2px;
+}
+.imsg-avatar.c-green { background: linear-gradient(180deg, #7DD77A, #34B44A); }
+.imsg-avatar.c-blue { background: linear-gradient(180deg, #8FD3FF, #3B9BFF); }
+.imsg-avatar.c-orange { background: linear-gradient(180deg, #FFBF6B, #FF8A2A); }
+.imsg-avatar.c-purple { background: linear-gradient(180deg, #C7A6FF, #8A63E6); }
+.imsg-avatar.c-gray { background: linear-gradient(180deg, #C9CED6, #9AA1AA); }
+.imsg-main { flex: 1; min-width: 0; padding-top: 1px; }
+.imsg-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.imsg-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  color: #000;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0;
+}
+.imsg-meta { flex: 0 0 auto; font-size: 14px; color: #8E8E93; font-weight: 400; }
+.imsg-preview {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #8E8E93;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  font-weight: 400;
+}
+.imsg-row { cursor: pointer; }
+.imsg-row:active { background: #F2F2F7; }
+.imsg-detail { padding: 18px 16px 28px; min-height: 100%; background: #fff; }
+.imsg-detail-sender { text-align: center; margin: 4px 0 18px; }
+.imsg-detail-name { font-size: 13px; color: #8E8E93; font-weight: 400; letter-spacing: 0; }
+.imsg-bubble-wrap { display: flex; justify-content: flex-start; }
+.imsg-bubble {
+  max-width: min(78%, 340px);
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: #E9E9EB;
+  color: #000;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: break-word;
+  white-space: pre-wrap;
+  font-weight: 400;
+}
+.msg-bubble {
+  max-width: 72%;
+  margin: 0 0 14px;
+  padding: 11px 15px;
+  border-radius: 18px;
+  background: #E9E9EB;
+  font-size: 14px;
+  color: #8E8E93;
+}
+.msg-bubble.mine { margin-left: auto; background: #0B84FF; color: rgba(255,255,255,.85); }
+.app-phone .app-bar { background: #F7F7F7; }
+.dial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 0;
+  padding: 26px 42px;
+}
+.dial-key {
+  border: 0;
+  background: none;
+  font-size: 28px;
+  color: #1C1C1E;
+  cursor: default;
+}
+.dial-call {
+  width: 66px;
+  height: 66px;
+  margin: 18px auto 0;
+  border-radius: 50%;
+  background: #34C759;
+  border: 0;
+}
+.app-photos .app-view-bg,
+.app-photos { background: #111; }
+.app-photos .app-bar { background: #1C1C1E; border-bottom-color: #2C2C2E; color: #fff; }
+.app-photos .app-back { color: #0B84FF; }
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+}
+.photo-tile { aspect-ratio: 1; background: linear-gradient(135deg, #2C2C2E, #3A3A3C); }
+.app-browser .app-bar { background: #F2F2F7; }
+.address-bar {
+  flex: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #fff;
+  color: #8E8E93;
+  font-size: 13px;
+}
+.browser-tools {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(52px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  border-top: 1px solid rgba(60,60,67,.12);
+  background: #F2F2F7;
+  color: #1577F5;
+  font-size: 18px;
+}
+.browser-history { padding: 8px 0 72px; background: #fff; min-height: 100%; }
+.browser-history-title { margin: 10px 16px 6px; font-size: 22px; color: #1C1C1E; font-weight: 400; letter-spacing: .02em; }
+.browser-h-item { padding: 12px 16px; border-bottom: 1px solid rgba(60,60,67,.12); }
+.browser-h-title { font-size: 15px; line-height: 1.45; color: #1C1C1E; font-weight: 400; word-break: break-word; }
+.browser-h-url { margin-top: 4px; font-size: 12px; line-height: 1.4; color: #8E8E93; word-break: break-all; font-weight: 400; }
+.app-taobao .app-bar { background: #FF5000; border-bottom: 0; color: #fff; }
+.app-taobao .app-back { color: #fff; }
+.app-taobao .app-bar-tail { color: #fff; }
+.tb-search {
+  flex: 1;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 17px;
+  background: #fff;
+  color: #B0B0B0;
+  font-size: 13px;
+}
+.tb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; }
+.tb-card { height: 140px; border-radius: 10px; background: #F5F5F5; }
+
+/* ---------- style two (ink) — reserved for a fixed trigger ---------- */
+.screen[data-theme="ink"] { background: #131110; color: #E7DECC; }
+.screen[data-theme="ink"] .phone { background: #131110; border-color: #2A2725; box-shadow: none; }
+.screen[data-theme="ink"] .status { background: #131110; border-bottom-color: #1F1C1A; color: #6E6555; }
+.screen[data-theme="ink"] .sheet { padding: 52px 28px 40px; background: transparent; }
+.screen[data-theme="ink"] .sheet::before { display: none; }
+.screen[data-theme="ink"] .head { gap: 16px; margin-bottom: 58px; }
+.screen[data-theme="ink"] .title { font-size: 13px; letter-spacing: .6em; margin-right: -.6em; color: #E7DECC; }
+.screen[data-theme="ink"] .rule { width: 26px; height: 1px; background: #6E6555; }
+.screen[data-theme="ink"] .bottom { background: #131110; border-top-color: #1F1C1A; }
+.screen[data-theme="ink"] .paper-btn,
+.screen[data-theme="ink"] .q-option { border: 0; background: none; color: #6E6555; padding-left: 0; padding-right: 0; }
+.screen[data-theme="ink"] .paper-btn:hover,
+.screen[data-theme="ink"] .q-option:hover,
+.screen[data-theme="ink"] .q-option.is-selected { color: #E7DECC; background: none; }
+.screen[data-theme="ink"] .q-title { color: #E7DECC; font-size: 22px; }
+.screen[data-theme="ink"] .q-note,
+.screen[data-theme="ink"] .lock-label,
+.screen[data-theme="ink"] .lock-hint,
+.screen[data-theme="ink"] .meme-line,
+.screen[data-theme="ink"] .story-text,
+.screen[data-theme="ink"] .willow-count { color: #6E6555; }
+.screen[data-theme="ink"] .lock-input { border-bottom-color: #3A3632; color: #E7DECC; }
+.screen[data-theme="ink"] .lock-input::placeholder { color: #4A453D; }
+.screen[data-theme="ink"] .video-frame { background: #1A1817; border-color: #2A2725; }
+.screen[data-theme="ink"] .story-overlay { background: #131110; }
+.screen[data-theme="ink"] .modal-card { background: #1A1817; border-color: #2A2725; }
+.screen[data-theme="ink"] .modal-text { color: #E7DECC; }
+.screen[data-theme="ink"] .willow .stem { stroke: #6E6555; }
+.screen[data-theme="ink"] .willow .leaf { fill: #4A453D; }
+
+@media (max-width: 560px) {
+  .screen { padding: 0; }
+  .phone {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sheet { padding-left: 52px; padding-right: 22px; }
+  .sheet::before { left: 24px; }
+  .status { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .lock-box { max-width: none; }
+  .story-figure { width: 110px; flex-basis: 110px; height: 170px; }
+  .story-row { gap: 12px; }
+  .home { padding-left: 18px; padding-right: 18px; }
+  .app-icon { width: 54px; height: 54px; }
+}
+</style>
+</head>
+<body>
+
+<div class="modal" id="willowModal" role="dialog" aria-modal="true" aria-labelledby="willowQuestion" hidden>
+  <div class="modal-card">
+    <p class="modal-text" id="willowQuestion">是否使用一根许愿柳？注意，你只有三根许愿柳。</p>
+    <div class="modal-actions">
+      <button type="button" class="paper-btn" id="willowYes">是</button>
+      <button type="button" class="paper-btn" id="willowNo">否</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="storyModal" role="dialog" aria-modal="true" hidden>
+  <div class="modal-card">
+    <p class="modal-text" id="storyModalText"></p>
+    <div class="modal-actions" id="storyModalActions"></div>
+  </div>
+</div>
+
+<!-- 1. 开屏：秦梧的手机 -->
+<section class="screen" id="lockScreen" data-theme="paper">
+  <div class="phone lock-phone">
+    <header class="status">
+      <span class="lock-time home-time">9:41</span>
+      <span class="willow-meter" title="许愿柳">
+        <span class="willow-icons"></span>
+        <span class="willow-count">3/3</span>
+      </span>
+    </header>
+    <main class="stage lock-stage">
+      <div class="lock-hero">
+        <span class="lock-app-name">秦梧的手机</span>
+        <svg class="lock-icon" viewBox="0 0 60 60" aria-hidden="true">
+          <rect x="18" y="26" width="24" height="16" rx="2.5"/>
+          <path d="M21 26v-3a9 9 0 0 1 18 0v3"/>
+          <path d="M24 31v7a6 6 0 0 1-12 0v-7"/>
+          <circle cx="30" cy="46" r="4"/>
+        </svg>
+        <p class="lock-sub">输入密码以解锁</p>
+      </div>
+    </main>
+    <div class="lock-input-area">
+      <div class="lock-wrap">
+        <div class="lock-box">
+          <label class="lock-label" for="passwordInput">输入密码</label>
+          <input class="lock-input" id="passwordInput" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="lockHint">
+          <p class="lock-hint" id="lockHint" aria-live="polite"></p>
+          <div class="meme-row" id="memeRow" hidden>
+            <img class="meme-avatar" src="./assets/qinwu-meme.png" alt="">
+            <div class="meme-lines" id="memeLines"></div>
+          </div>
+          <div class="lock-action">
+            <button type="button" class="paper-btn" id="unlockBtn">进入</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="story-overlay" id="storyOverlay" hidden>
+      <div class="story-row">
+        <img class="story-figure" id="storyFigure" src="" alt="">
+        <p class="storyText" id="storyText"></p>
+      </div>
+    </div>
+<div class="home-indicator" aria-hidden="true"></div>
+  </div>
+</section>
+
+
+<!-- 3. 主页面：iPhone 主屏 -->
+<section class="screen home-screen" id="mainScreen" data-theme="paper" hidden>
+  <div class="phone">
+    <header class="status">
+      <span class="home-time">9:41</span>
+      <span class="willow-meter" title="许愿柳">
+        <span class="willow-icons"></span>
+        <span class="willow-count">3/3</span>
+      </span>
+    </header>
+    <main class="stage">
+      <div class="home" id="homeArea">
+        <div class="apps">
+          <button type="button" class="app" data-app="wechat" aria-label="微信">
+            <span class="app-icon icon-wechat">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#fff" d="M20 9C12 9 6 14 6 20.5c0 3.5 2.2 6.6 5.6 8.5l-1.4 4.6 5.2-2.6c1.4.3 2.9.5 4.6.5h1.2c-.8-1.5-1.2-3.2-1.2-5 0-6.5 6-11.5 13.5-11.5h1.2C32.4 12.4 26.7 9 20 9z"/>
+                <path fill="#fff" d="M42 27.6c0-5-5-9-11-9s-11 4-11 9 5 9 11 9c1.3 0 2.6-.2 3.8-.6l4.4 2.2-1.2-4c2.5-1.6 4-4.2 4-6.6z"/>
+              </svg>
+            </span>
+            <span class="app-label">微信</span>
+          </button>
+
+          <button type="button" class="app" data-app="message" aria-label="信息">
+            <span class="app-icon icon-message">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#fff" d="M24 9C13.5 9 5 15.9 5 24.6c0 4.6 2.7 8.7 7 11.4L10.5 41l6.7-3.4c2.1.5 4.4.8 6.8.8 10.5 0 19-6.9 19-15.6C43 15.9 34.5 9 24 9z"/>
+              </svg>
+            </span>
+            <span class="app-label">信息</span>
+          </button>
+
+          <button type="button" class="app" data-app="phone" aria-label="电话">
+            <span class="app-icon icon-phone">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#fff" d="M14.5 8.5l6.2 6.2-3.4 3.4c2.6 5.1 6.3 8.8 11.4 11.4l3.4-3.4 6.2 6.2-3.1 4.2c-.9 1.2-2.5 1.6-3.9 1.1-9.7-3.6-17.5-11.4-21.1-21.1-.5-1.4-.1-3 .9-3.9z"/>
+              </svg>
+            </span>
+            <span class="app-label">电话</span>
+          </button>
+
+          <button type="button" class="app" data-app="photos" aria-label="相册">
+            <span class="app-icon icon-photos"></span>
+            <span class="app-label">相册</span>
+          </button>
+
+          <button type="button" class="app" data-app="browser" aria-label="浏览器">
+            <span class="app-icon icon-browser">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="16" fill="none" stroke="#fff" stroke-width="2.5"/>
+                <path fill="#fff" d="M27.5 12.5l-4.5 13-4.5-13 4.5 4.5z"/>
+                <path fill="#D8E8FF" d="M20.5 35.5l4.5-13 4.5 13-4.5-4.5z"/>
+              </svg>
+            </span>
+            <span class="app-label">浏览器</span>
+          </button>
+
+          <button type="button" class="app" data-app="taobao" aria-label="淘宝">
+            <span class="app-icon icon-taobao"><span class="tao">淘</span></span>
+            <span class="app-label">淘宝</span>
+          </button>
+        </div>
+        <div class="home-dots" aria-hidden="true">
+          <span class="dot is-active"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </main>
+    <div class="app-view" id="appView" hidden>
+      <div class="app-bar">
+        <button type="button" class="app-back" id="appBack">‹ 返回</button>
+        <span class="app-title" id="appTitle"></span>
+        <span class="app-bar-tail" id="appBarTail"></span>
+      </div>
+      <div class="app-body" id="appBody"></div>
+      <div class="app-footer" id="appFooter" hidden></div>
+    </div>
+
+    <!-- 隐私系统：指纹解锁 -->
+    <div class="privacy-view" id="privacyLock" hidden>
+      <div class="privacy-status"><span class="home-time">9:41</span><span>隐私系统</span></div>
+      <div class="privacy-lock-main">
+        <p class="privacy-lock-title">隐私系统</p>
+        <button type="button" class="fp-btn" id="fingerprintBtn" aria-label="长按指纹解锁">
+          <svg class="fp-ring" viewBox="0 0 168 168" aria-hidden="true">
+            <circle class="fp-ring-bg" cx="84" cy="84" r="76"></circle>
+            <circle class="fp-ring-fg" id="fpRingFg" cx="84" cy="84" r="76"></circle>
+          </svg>
+          <svg class="fp-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 10c22 0 40 18 40 40 0 14-6 27-15 34"/>
+            <path d="M24 26c-6 7-9 15-9 24 0 18 11 33 27 38"/>
+            <path d="M50 22c16 0 28 12 28 28 0 10-4 19-10 24"/>
+            <path d="M30 32c-4 5-6 11-6 18 0 12 7 22 17 27"/>
+            <path d="M50 34c9 0 16 7 16 16 0 6-2 11-6 15"/>
+            <path d="M37 40c-2 3-3 6-3 10 0 7 4 13 9 16"/>
+            <path d="M50 46c3 0 5 2 5 5 0 2-1 4-2 5"/>
+            <path d="M50 58v10"/>
+          </svg>
+        </button>
+        <p class="fp-hint" id="fpHint">长按指纹 4 秒解锁</p>
+        <p class="fp-pct" id="fpPct"></p>
+        <button type="button" class="privacy-exit" id="privacyLockCancel">取消</button>
+      </div>
+    </div>
+
+    <!-- 隐私系统：主屏 -->
+    <div class="privacy-view" id="privacyHome" hidden>
+      <div class="privacy-status"><span class="home-time">9:41</span><span>隐私系统</span></div>
+      <div class="privacy-apps-wrap">
+        <div class="privacy-apps">
+          <button type="button" class="privacy-app" data-papp="forum" aria-label="捉鬼师论坛">
+            <span class="privacy-app-icon">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M10 8h28v22H20l-10 9z"/>
+                <circle cx="18" cy="19" r="1.8" fill="#E7DECC" stroke="none"/>
+                <circle cx="24" cy="19" r="1.8" fill="#E7DECC" stroke="none"/>
+                <circle cx="30" cy="19" r="1.8" fill="#E7DECC" stroke="none"/>
+              </svg>
+            </span>
+            <span>捉鬼师论坛</span>
+          </button>
+          <button type="button" class="privacy-app" data-papp="notes" aria-label="笔记">
+            <span class="privacy-app-icon">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="12" y="6" width="24" height="36" rx="3"/>
+                <path d="M18 16h12M18 23h12M18 30h8"/>
+              </svg>
+            </span>
+            <span>笔记</span>
+          </button>
+        </div>
+      </div>
+      <div class="privacy-home-foot">
+        <p class="privacy-swipe-hint">右滑返回主屏</p>
+        <button type="button" class="privacy-exit" id="privacyHomeExit">返回主屏</button>
+      </div>
+    </div>
+
+    <!-- 隐私系统：应用外壳（内容待定） -->
+    <div class="privacy-app-view" id="privacyAppView" hidden>
+      <div class="privacy-app-bar">
+        <button type="button" class="privacy-app-back" id="privacyAppBack">‹ 返回</button>
+        <span class="privacy-app-title" id="privacyAppTitle"></span>
+        <span class="privacy-app-bar-tail" id="privacyAppBarTail"></span>
+      </div>
+      <div class="privacy-app-body" id="privacyAppBody"></div>
+    </div>
+
+    <div class="home-indicator" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var PASSWORD = '02050224';
+  var HINTS = [
+    '一个人的空间，两个人的想念……',
+    '最重要的人，排在秦梧生命的第一位……',
+    '潼潼只能和我在一起呢……只有我，才能拥有你。'
+  ];
+
+  // 全部按头像式表情包展示
+  var ART = {
+    big1: './assets/wish-1.png',
+    avatar2: './assets/wish-2.png'
+    , big3: './assets/wish-3.png'
+    , big4: './assets/wish-4.png'
+  };
+
+  var lockScreen = document.getElementById('lockScreen');
+  var mainScreen = document.getElementById('mainScreen');
+  var passwordInput = document.getElementById('passwordInput');
+  var lockHint = document.getElementById('lockHint');
+  var unlockBtn = document.getElementById('unlockBtn');
+  var memeRow = document.getElementById('memeRow');
+  var memeLines = document.getElementById('memeLines');
+  var willowModal = document.getElementById('willowModal');
+  var willowYes = document.getElementById('willowYes');
+  var willowNo = document.getElementById('willowNo');
+  var storyOverlay = document.getElementById('storyOverlay');
+  var storyFigure = document.getElementById('storyFigure');
+  var storyText = document.getElementById('storyText');
+  var storyModal = document.getElementById('storyModal');
+  var storyModalText = document.getElementById('storyModalText');
+  var storyModalActions = document.getElementById('storyModalActions');
+  var appView = document.getElementById('appView');
+  var appTitle = document.getElementById('appTitle');
+  var appBarTail = document.getElementById('appBarTail');
+  var appBody = document.getElementById('appBody');
+  var appBack = document.getElementById('appBack');
+  var appFooter = document.getElementById('appFooter');
+  var homeArea = document.getElementById('homeArea');
+  var privacyLock = document.getElementById('privacyLock');
+  var privacyHome = document.getElementById('privacyHome');
+  var privacyAppView = document.getElementById('privacyAppView');
+  var privacyAppTitle = document.getElementById('privacyAppTitle');
+  var privacyAppBarTail = document.getElementById('privacyAppBarTail');
+  var privacyAppBody = document.getElementById('privacyAppBody');
+  var privacyAppBack = document.getElementById('privacyAppBack');
+  var fingerprintBtn = document.getElementById('fingerprintBtn');
+  var fpRingFg = document.getElementById('fpRingFg');
+  var fpHint = document.getElementById('fpHint');
+  var fpPct = document.getElementById('fpPct');
+
+  function updateBeijingTime() {
+    var text = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      hourCycle: 'h23'
+    }).format(new Date());
+    document.querySelectorAll('.home-time').forEach(function (el) { el.textContent = text; });
+  }
+
+  function rows(n, round) {
+    var html = '';
+    for (var i = 0; i < n; i++) {
+      html += '<div class="ph-row"><span class="ph-avatar' + (round ? ' round' : '') + '"></span>' +
+        '<span class="ph-lines"><span class="ph-line"></span><span class="ph-line short"></span></span></div>';
+    }
+    return html;
+  }
+
+  var BROWSER_HISTORY = [
+    { title: '【分享经验】我是怎么让妻子梦见我的-跨次元恋爱论坛', url: 'https://bbs.kuaciyuan.com/thread/10294' },
+    { title: '订婚需要准备什么', url: 'https://www.zhihu.com/question/328771204' },
+    { title: '男士订婚装真实测评', url: 'https://www.xiaohongshu.com/explore/8f3a2c91' },
+    { title: '骑车摔倒擦伤怎么处理', url: 'https://m.dxy.com/article/55621' },
+    { title: '【教案参考】大学物理-电磁学课件 楞次定律教学设计', url: 'https://jxjy.mooc.edu.cn/course/physics-em-lenz' },
+    { title: '孤勇者秦大侠的个人主页-灵异事件交流论坛', url: 'https://bbs.lingyi.org/u/qindaxia' },
+    { title: '绿萝叶子发黄怎么办？教你一招让它绿得发亮', url: 'https://jingyan.baidu.com/article/green-luoluo' },
+    { title: '【重度剧透】深度解析《甄嬛传》中那些细思极恐的伏笔', url: 'https://www.douban.com/review/14682033' },
+    { title: '订婚结婚是隔年还是同年好', url: 'https://www.zhihu.com/question/51200987' },
+    { title: '男生梳背头发型教程', url: 'https://www.bilibili.com/video/BV1hair001' },
+    { title: '让女生心动的男生发型大全', url: 'https://www.xiaohongshu.com/explore/men-hair-20' },
+    { title: '菠菜会员打折卡', url: 'https://www.bocai-mall.com/vip-card' },
+    { title: '对戒定制店铺推荐', url: 'https://shop.taobao.com/ring-custom' }
+  ];
+
+  var MSG_APP_ITEMS = [
+    { name: '学习通（教师版）', avatar: '学', color: 'c-blue', text: '【学习通（教师版）】验证码：269547（短信验证码，请完成验证），如非本人操作请忽略本短信。' },
+    { name: '论坛消息', avatar: '论', color: 'c-gray', text: '你有一条论坛消息未回复。' },
+    { name: '美团', avatar: '美', color: 'c-orange', text: '【美团】您的外卖已放在物理学院东门外卖柜35格口，请使用手机尾号取件 拒收请回复R' },
+    { name: '12306', avatar: '铁', color: 'c-blue', text: '购票成功！12月9日10:27发车，上海虹桥站-武汉站G694次，秦*01车厢04F号。' },
+    { name: '武汉大学天文爱好者协会', avatar: '武', color: 'c-purple', text: '【武汉大学天文爱好者协会】尊敬的秦先生，您好!友情提醒您12月10日18:30参加“宇宙中的灯塔”武大天协科普讲座。请您于12月10日17时30分到武汉大学[物理学院新楼] 5楼多功能厅[观众签到处]，出示本短信签到入会。大会开幕式、大会一、大会二等环节均在物院新楼进行；大会三在图书馆楼一层报告厅举办。您的信息已报备，如步行，请由东南门或南门出示本人身份证入校。如驾车，仅可从南门驾驶报备车号的车辆、出示本人身份证进入校园。[备注：请务必携带您的身份证，否则无法入校参会]' },
+    { name: '美团', avatar: '美', color: 'c-orange', text: '【美团】用户您好，您购买的商品已送达，因含冷藏/冷冻商品，请您尽快收货并做好保存，祝您生活愉快！' }
+  ];
+
+  function renderMessages() {
+    appView.className = 'app-view app-message';
+    appTitle.innerHTML = '信息';
+    appBarTail.textContent = '＋';
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    var html = '<div class="imsg-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2L21 21"/></svg><span>搜索</span></div><div class="imsg-list">';
+    MSG_APP_ITEMS.forEach(function (it, i) {
+      html += '<button type="button" class="imsg-row" data-msg-idx="' + i + '" style="width:100%;text-align:left;border:0;background:none;font:inherit;">' +
+        '<span class="imsg-avatar ' + (it.color || 'c-gray') + '">' + esc(it.avatar || '信') + '</span>' +
+        '<div class="imsg-main">' +
+          '<div class="imsg-top"><span class="imsg-name">' + esc(it.name) + '</span><span class="imsg-meta">›</span></div>' +
+          '<div class="imsg-preview">' + esc(it.text) + '</div>' +
+        '</div>' +
+      '</button>';
+    });
+    html += '</div>';
+    appBody.innerHTML = html;
+    appBody.scrollTop = 0;
+    appView.hidden = false;
+    appBody.querySelectorAll('[data-msg-idx]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = parseInt(btn.getAttribute('data-msg-idx'), 10);
+        openMsgDetail(idx);
+      });
+    });
+  }
+
+  function openMsgDetail(i) {
+    var it = MSG_APP_ITEMS[i];
+    if (!it) return;
+    appView.className = 'app-view app-message';
+    appTitle.innerHTML = esc(it.name);
+    appBarTail.textContent = '';
+    appBack.onclick = function () { appBack.onclick = closeApp; renderMessages(); };
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    appBody.innerHTML = '<div class="imsg-detail">' +
+      '<div class="imsg-detail-sender"><span class="imsg-detail-name">' + esc(it.name) + '</span></div>' +
+      '<div class="imsg-bubble-wrap"><div class="imsg-bubble">' + esc(it.text) + '</div></div>' +
+    '</div>';
+    appBody.scrollTop = 0;
+  }
+
+  function tabbar(items, active) {
+    return '<div class="app-tabbar">' + items.map(function (t, i) {
+      return '<span class="' + (i === active ? 'is-active' : '') + '">' + t + '</span>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- WeChat ----------
+  var wxTab = 'chats';
+  var MY_AVATAR = './assets/me-avatar.png';
+
+  var WX_CHATS = [
+    { id: 'wife', name: '老婆', preview: '', pinned: true, kind: 'person', avatar: './assets/avatar-wife.png' },
+    { id: 'bro', name: '哥', preview: '', pinned: false, kind: 'person', avatar: './assets/avatar-bro.png' },
+    { id: 'luoyunying', name: '骆云影', preview: '', pinned: false, kind: 'person', avatar: './assets/avatar-luoyunying.png' },
+    { id: 'dad', name: '老爸', preview: '', pinned: false, kind: 'person', avatar: './assets/avatar-dad.png' },
+    { id: 'client', name: '委托人', preview: '', pinned: false, kind: 'person', avatar: './assets/avatar-client.png' },
+    { id: 'counselor', name: '教务处', preview: '', pinned: false, kind: 'person', avatar: './assets/avatar-counselor.png' },
+    { id: 'physicsb', name: '大学物理B（Ⅰ）-2026', preview: '', pinned: false, kind: 'group', count: 108 },
+    { id: 'quantum', name: '量子力学-2026', preview: '', pinned: false, kind: 'group', count: 31 }
+  ];
+
+  var GROUP_SENDERS = [
+    { name: '20240H508 储能 靳穗', av: 0 },
+    { name: '马莺桐 20240H419 材料', av: 1 },
+    { name: 'Khaled', av: 2 },
+    { name: '范宇志 20240H410 材料科学与工程', av: 3 },
+    { name: 'MZX', av: 4 },
+    { name: '梅贻琦 20240H5H 储能', av: 5 },
+    { name: '唐轩 20240H510 储能', av: 6 },
+    { name: '杨智博 20240H525 储能科学与工程', av: 7 },
+    { name: '李芷希 20240H421 材料', av: 8 },
+    { name: '念安', av: 9 },
+    { name: '洪瑞 2024010517 化工与制药', av: 10 },
+    { name: 'XX', av: 11 },
+    { name: '巴金洛桑曲扎 2024010387 环境', av: 12 },
+    { name: '崔浩然 20240H477 新能源', av: 13 },
+    { name: '王嘉博 2024010540 化工', av: 14 },
+    { name: '佘佳衡 20240H473 新能源', av: 15 },
+    { name: '杨静一 20240H480 新能源', av: 16 },
+    { name: '杨静雯 20240H480 新能源', av: 17 },
+    { name: '杨静一 20240H480 新能源', av: 18 },
+    { name: '杨静雯 20240H480 新能源', av: 19 },
+    { name: '孙溪若 20240H483 新能源', av: 20 },
+    { name: '24储能 范凌霄', av: 21 },
+    { name: '肖锦宜 20240H513 储能', av: 22 },
+    { name: '张云馨', av: 23 },
+    { name: '化工5班 刘芮', av: 0 },
+    { name: '袁可纯 2024010434 环境', av: 1 },
+    { name: '陈怡宁 20240H512 储能', av: 2 },
+    { name: '余涵鑫 20240H4巧 材料', av: 3 },
+    { name: 'Monstar', av: 4 },
+    { name: '张艺芊 2024010399 环境类', av: 5 },
+    { name: '王艺涵 20240H514 储能', av: 6 },
+    { name: '鲁奕筠 2024010397 环境', av: 7 }
+  ];
+  function makeGroupFlood() {
+    var arr = [];
+    GROUP_SENDERS.forEach(function (s, i) {
+      if (i === 8) arr.push({ type: 'notice', text: '“羡月”撤回了一条消息' });
+      arr.push({
+        from: 'other',
+        name: s.name,
+        avatar: './assets/group-avatar-' + ('0' + s.av).slice(-2) + '.png',
+        type: 'sticker',
+        src: './assets/group-sticker.png'
+      });
+    });
+    arr.push({ from: 'me', type: 'text', text: '同学们，经过多轮核查卷面和平时成绩，成绩已经提交了。大家可以进系统查看，我们班整体考的不错，高分很多，从成绩上可以看出大家付出的努力。没有通过的同学不要气馁，假期继续努力复习，有不少期中考了30多分的同学，期末都考到了90分以上，相信你们也可以。不论结果如何，只是一场考试，大家都还有机会补救，也有机会把物理学得更好。下学期继续保持学习的热情，你们需要的时候，我随时乐意为你们提供帮助。祝大家假期快乐，学习愉快' });
+    return arr;
+  }
+  var GROUP_FLOOD = makeGroupFlood();
+
+  var WX_MESSAGES = {
+    physicsb: GROUP_FLOOD.slice(),
+    quantum: GROUP_FLOOD.slice(),
+    wife: [
+      { from: 'other', type: 'text', text: '你晚上吃什么亲爱的' },
+      { from: 'other', type: 'text', text: '在干嘛' },
+      { from: 'me', type: 'text', text: '爆辣面包' },
+      { from: 'me', type: 'text', text: '在备课，潼潼' },
+      { from: 'me', type: 'text', text: '亲亲' },
+      { from: 'other', type: 'text', text: '亲亲' },
+      { from: 'other', type: 'text', text: '你穿这个好看不' },
+      { from: 'other', type: 'image', src: './assets/wife-photo.png' },
+      { from: 'me', type: 'text', text: '好看，嗯？' },
+      { from: 'me', type: 'text', text: '好w' }
+    ],
+    bro: [
+      { from: 'other', type: 'text', text: '你们订婚日子定了？' },
+      { from: 'me', type: 'text', text: '嗯' },
+      { from: 'me', type: 'text', text: '主要是潼潼定的' },
+      { from: 'other', type: 'text', text: '知道了' },
+      { from: 'other', type: 'text', text: '不要太仓促，准备妥当点' },
+      { from: 'other', type: 'text', text: '忙不过来记得找我，注意休息' },
+      { from: 'me', type: 'text', text: '好' },
+      { from: 'me', type: 'text', text: '谢谢哥，你也注意休息' }
+    ],
+    luoyunying: [
+      { from: 'other', type: 'text', text: '所以我说你做人累，明明自身都难保，还要把别人的责任背负在自己的身上，就不能闭着眼睛只管自己爽？' },
+      { from: 'me', type: 'text', text: '你说的很有道理，但做让我爽的事儿需要我睁眼，以及……不是每个人都有你这样的实力，我不认为我帮助他们有什么问题。' },
+      { from: 'other', type: 'text', text: '切，少拿一副什么都懂的样子来对我说教，弱肉强食也是世界的法则。' },
+      { from: 'other', type: 'text', text: '再说了，你要真有能力去包揽那些根本做不到的责任，也不用在这里和我争个是非对错吧？' },
+      { from: 'me', type: 'text', text: '……' },
+      { type: 'divider' },
+      { from: 'me', type: 'text', text: '我和潼潼要订婚了^-^' },
+      { from: 'other', type: 'text', text: '你和你老婆终于要订婚了啊' },
+      { from: 'other', type: 'text', text: '恭喜恭喜' },
+      { from: 'me', type: 'sticker', src: './assets/sticker-luoyunying.png' },
+      { from: 'me', type: 'text', text: '喜糖下周带给你' },
+      { from: 'other', type: 'text', text: '那我可得好好沾沾喜气' }
+    ],
+    dad: [
+      { from: 'other', type: 'text', text: '臭小子，你啥时候带梓潼回来，我个当爹的，连儿媳妇都见不到吗？' },
+      { from: 'me', type: 'text', text: '……我怕人家被你吓着' },
+      { from: 'me', type: 'text', text: '过几天，我们要订婚了，我问问她答不答应见你' },
+      { from: 'other', type: 'text', text: '嚯！好！' },
+      { from: 'other', type: 'text', text: '我是不是第一个知道这个好消息的！' },
+      { from: 'me', type: 'text', text: '这个嘛……' },
+      { from: 'other', type: 'text', text: '我就知道' },
+      { from: 'other', type: 'text', text: '结婚也要提上日程，梓潼那么好，你别让我老是催婚' },
+      { from: 'other', type: 'text', text: '你也老大不小了，人家小姑娘，你不要等人家提，你要主动点，我看着急' },
+      { from: 'other', type: 'text', text: '不要什么事情都要我这个当爹的一直絮叨……' },
+      { from: 'me', type: 'text', text: '知道啦！你别瞎操心，我准备着呢，这个哪是能草率的！' },
+      { from: 'me', type: 'text', text: '一直有在筹备求婚！' },
+      { from: 'me', type: 'text', text: '不会太久的，爸，肯定能见着你儿媳，放心' }
+    ],
+    client: [
+      { from: 'other', type: 'text', text: '您好，城郊西侧荒坟，该魂体因长期吸收大量怨气与其他怨鬼，现已拥有实体且成长为厉鬼等阶，已有一名捉鬼师遭遇正面袭击而重伤。尽量多名捉鬼师一同前往。' },
+      { from: 'me', type: 'text', text: '收到' }
+    ],
+    counselor: [
+      { from: 'other', type: 'text', text: '秦老师，期末考试时间是下周三15：45-17：15，三教402，这次您监考，辛苦啦' },
+      { from: 'me', type: 'text', text: '收到' }
+    ]
+  };
+
+  var WX_TAB_ICONS = {
+    chats: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4c-4.4 0-8 2.9-8 6.5 0 2 1.2 3.8 3.1 5l-.8 2.8 3.2-1.6c.8.2 1.6.3 2.5.3 4.4 0 8-2.9 8-6.5S16.4 4 12 4z"/></svg>',
+    contacts: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="2.5"/><path d="M3.5 19c0-2.8 2.5-5 5.5-5s5.5 2.2 5.5 5"/><path d="M16 11h5M18.5 8.5v5"/></svg>',
+    discover: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><polygon points="15.5,8.5 13.7,13.7 8.5,15.5 10.3,10.3" fill="currentColor" stroke="none"/></svg>',
+    me: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>'
+  };
+
+  function wxTabbar(active) {
+    var items = [
+      { id: 'chats', label: '微信' },
+      { id: 'contacts', label: '通讯录' },
+      { id: 'discover', label: '发现' },
+      { id: 'me', label: '我' }
+    ];
+    return '<div class="app-tabbar">' + items.map(function (it) {
+      return '<button type="button" class="wx-tab' + (active === it.id ? ' is-active' : '') + '" data-wx-tab="' + it.id + '">' +
+        WX_TAB_ICONS[it.id] + '<span>' + it.label + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function wxChatAvatar(c) {
+    if (c.kind === 'group') return '<span class="wx-avatar group">群聊</span>';
+    if (c.avatar) return '<img class="wx-avatar" src="' + esc(c.avatar) + '" alt="">';
+    return '<span class="wx-avatar">' + esc(c.name.slice(0, 1)) + '</span>';
+  }
+
+  function lastPreview(c) {
+    var msgs = WX_MESSAGES[c.id] || [];
+    if (msgs.length) {
+      var last = msgs[msgs.length - 1];
+      if (last.type === 'image') return '[图片]';
+      if (last.type === 'sticker') return '[表情]';
+      return last.text || '';
+    }
+    if (c.kind === 'group') return c.count + '人';
+    return c.preview || '';
+  }
+
+  function renderWxChats() {
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    appView.className = 'app-view app-wechat';
+    appTitle.textContent = '微信';
+    appBarTail.textContent = '＋';
+    var html = '<div class="wx-search">搜索</div>';
+    WX_CHATS.forEach(function (c) {
+      var preview = lastPreview(c);
+      html += '<button type="button" class="wx-chat-row' + (c.pinned ? ' is-pinned' : '') + '" data-chat="' + c.id + '">' +
+        wxChatAvatar(c) +
+        '<span class="wx-chat-main">' +
+          '<span class="wx-chat-top"><span class="wx-name">' + esc(c.name) + '</span><span class="wx-time"></span></span>' +
+          '<span class="wx-preview">' + esc(preview) + '</span>' +
+        '</span>' +
+      '</button>';
+    });
+    html += wxTabbar('chats');
+    appBody.innerHTML = html;
+    appBody.scrollTop = 0;
+    appView.hidden = false;
+    bindWxNav();
+    appBody.querySelectorAll('[data-chat]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openWxChat(btn.getAttribute('data-chat')); });
+    });
+  }
+
+  function renderMsgBubble(m) {
+    if (m.type === 'image') {
+      return '<div class="wx-bubble img"><img src="' + esc(m.src) + '" alt=""></div>';
+    }
+    if (m.type === 'sticker') {
+      return '<div class="wx-sticker"><img src="' + esc(m.src) + '" alt="表情"></div>';
+    }
+    return '<div class="wx-bubble">' + esc(m.text) + '</div>';
+  }
+
+  function openWxChat(id) {
+    var c = null;
+    for (var i = 0; i < WX_CHATS.length; i++) if (WX_CHATS[i].id === id) c = WX_CHATS[i];
+    if (!c) return;
+    appView.className = 'app-view app-wechat';
+    appTitle.textContent = c.name;
+    appBarTail.textContent = '···';
+
+    var msgs = WX_MESSAGES[id] || [];
+    var html = '<div class="wx-chat-page">';
+    if (c.kind === 'group') html += '<div class="wx-chat-empty">' + c.count + '人</div>';
+    if (!msgs.length) {
+      html += '<div class="wx-chat-empty">暂无消息</div>';
+    } else {
+      html += '<div class="wx-msg-list">';
+      msgs.forEach(function (m) {
+        if (m.type === 'divider') {
+          html += '<div class="wx-msg-divider"><span></span></div>';
+          return;
+        }
+        if (m.type === 'notice') {
+          html += '<div class="wx-msg-notice">' + esc(m.text) + '</div>';
+          return;
+        }
+        var mine = m.from === 'me';
+        var avatar = m.avatar || (mine ? MY_AVATAR : (c.avatar || ''));
+        var name = m.name ? '<div class="wx-msg-name">' + esc(m.name) + '</div>' : '';
+        html += '<div class="wx-msg' + (mine ? ' mine' : '') + '">' +
+          (avatar ? '<img class="wx-msg-avatar" src="' + esc(avatar) + '" alt="">' : '<span class="wx-msg-avatar"></span>') +
+          '<div class="wx-msg-content">' + name + renderMsgBubble(m) + '</div>' +
+        '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    appBody.innerHTML = html;
+    appBody.style.paddingBottom = '0';
+    appFooter.hidden = false;
+    appFooter.innerHTML = '<div class="wx-chat-footer">' +
+      '<button type="button" class="wx-ico-btn" aria-label="语音">♪</button>' +
+      '<input class="wx-chat-input" type="text" placeholder="" aria-label="消息">' +
+      '<button type="button" class="wx-ico-btn" aria-label="表情">☺</button>' +
+      '<button type="button" class="wx-ico-btn" aria-label="更多">＋</button>' +
+    '</div>';
+    appBody.scrollTop = appBody.scrollHeight;
+    appView.hidden = false;
+    appBack.onclick = function () { appBack.onclick = closeApp; wxTab = 'chats'; renderWxChats(); };
+  }
+
+  function renderWxContacts() {
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    appView.className = 'app-view app-wechat';
+    appTitle.textContent = '通讯录';
+    appBarTail.textContent = '';
+    var html = '<div class="wx-search">搜索</div>' +
+      '<div class="wx-contact-row"><span class="wx-contact-icon orange">＋</span><span>新的朋友</span></div>' +
+      '<div class="wx-contact-row"><span class="wx-contact-icon green">群</span><span>群聊</span></div>' +
+      '<div class="wx-contact-row"><span class="wx-contact-icon blue">签</span><span>标签</span></div>' +
+      '<div class="wx-contact-row"><span class="wx-contact-icon blue">众</span><span>公众号</span></div>' +
+      '<div class="wx-section">联系人</div>' +
+      '<div class="wx-contact-row"><span class="wx-avatar">待</span><span>（待填充）</span></div>' +
+      wxTabbar('contacts') +
+      '<div class="wx-index">' + '↑☆ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>';
+    appBody.innerHTML = html;
+    appBody.scrollTop = 0;
+    appView.hidden = false;
+    bindWxNav();
+  }
+
+  function discoverRow(icon, color, label) {
+    return '<div class="wx-discover-row"><span class="wx-disc-ico" style="color:' + color + '">' + icon + '</span><span>' + label + '</span><span class="wx-disc-arrow">›</span></div>';
+  }
+
+  function renderWxDiscover() {
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    appView.className = 'app-view app-wechat';
+    appTitle.textContent = '发现';
+    appBarTail.textContent = '';
+    var html = '<div class="wx-gap"></div>' +
+      discoverRow('◉', '#5B6B91', '朋友圈') +
+      '<div class="wx-gap"></div>' +
+      discoverRow('▶', '#E6A23C', '视频号') +
+      discoverRow('◎', '#FA5151', '直播') +
+      '<div class="wx-gap"></div>' +
+      discoverRow('▣', '#2782D7', '扫一扫') +
+      '<div class="wx-gap"></div>' +
+      discoverRow('♫', '#07C160', '听一听') +
+      discoverRow('◔', '#E6A23C', '看一看') +
+      discoverRow('⌕', '#FA5151', '搜一搜') +
+      '<div class="wx-gap"></div>' +
+      discoverRow('◆', '#2782D7', '游戏') +
+      '<div class="wx-gap"></div>' +
+      discoverRow('▢', '#576B95', '小程序') +
+      wxTabbar('discover');
+    appBody.innerHTML = html;
+    appBody.scrollTop = 0;
+    appView.hidden = false;
+    bindWxNav();
+  }
+
+  function meRow(icon, color, label) {
+    return '<div class="wx-me-row"><span class="wx-disc-ico" style="color:' + color + ';width:24px;text-align:center;font-size:20px">' + icon + '</span><span>' + label + '</span><span class="wx-disc-arrow">›</span></div>';
+  }
+
+  function renderWxMe() {
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    appView.className = 'app-view app-wechat';
+    appTitle.textContent = '';
+    appBarTail.textContent = '';
+    var html = '<div class="wx-me-card">' +
+      '<img class="wx-me-avatar" src="./assets/me-avatar.png" alt="头像">' +
+      '<div class="wx-me-main">' +
+        '<p class="wx-me-name">别选物理，快逃</p>' +
+        '<p class="wx-me-id"><span>微信号：待填充</span><span class="wx-disc-arrow">›</span></p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="wx-gap"></div>' +
+    meRow('＋', '#07C160', '服务') +
+    '<div class="wx-gap"></div>' +
+    meRow('▣', '#E6A23C', '收藏') +
+    meRow('◻', '#576B95', '朋友圈') +
+    meRow('卡', '#2782D7', '卡包') +
+    meRow('☺', '#E6A23C', '表情') +
+    '<div class="wx-gap"></div>' +
+    meRow('⚙', '#576B95', '设置') +
+    wxTabbar('me');
+    appBody.innerHTML = html;
+    appBody.scrollTop = 0;
+    appView.hidden = false;
+    bindWxNav();
+  }
+
+  function bindWxNav() {
+    appBody.querySelectorAll('[data-wx-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        wxTab = btn.getAttribute('data-wx-tab');
+        renderWechat();
+      });
+    });
+  }
+
+  function renderWechat() {
+    appBack.onclick = closeApp;
+    if (wxTab === 'contacts') return renderWxContacts();
+    if (wxTab === 'discover') return renderWxDiscover();
+    if (wxTab === 'me') return renderWxMe();
+    return renderWxChats();
+  }
+
+  // 仅搭建对应软件的 UI 外壳，具体内容待定
+  var APPS = {
+    wechat: {
+      title: '微信', tail: '＋',
+      body: rows(4, false) + tabbar(['微信', '通讯录', '发现', '我'], 0)
+    },
+    message: {
+      title: '信息', tail: '＋',
+      body: ''
+    },
+    phone: {
+      title: '电话', tail: '',
+      body: '<div class="dial-grid">' +
+        '<span class="dial-key">1</span><span class="dial-key">2</span><span class="dial-key">3</span>' +
+        '<span class="dial-key">4</span><span class="dial-key">5</span><span class="dial-key">6</span>' +
+        '<span class="dial-key">7</span><span class="dial-key">8</span><span class="dial-key">9</span>' +
+        '<span class="dial-key">＊</span><span class="dial-key">0</span><span class="dial-key">＃</span>' +
+        '</div><button type="button" class="dial-call" aria-label="拨号"></button>' +
+        tabbar(['最近通话', '通讯录', '拨号键盘', '语音留言'], 2)
+    },
+    photos: {
+      title: '相册', tail: '选择',
+      body: '<div class="photo-grid">' + new Array(13).join('<span class="photo-tile"></span>') + '</div>'
+    },
+    browser: {
+      title: '<span class="address-bar">搜索或输入网址</span>', tail: '',
+      body: ''
+    },
+    taobao: {
+      title: '<span class="tb-search">搜索</span>', tail: '消息',
+      body: '<div class="tb-grid"><span class="tb-card"></span><span class="tb-card"></span>' +
+        '<span class="tb-card"></span><span class="tb-card"></span></div>' +
+        tabbar(['首页', '逛逛', '消息', '购物车', '我的淘宝'], 0)
+    }
+  };
+
+  function renderBrowser() {
+    appView.className = 'app-view app-browser';
+    appTitle.innerHTML = '<span class="address-bar">搜索或输入网址</span>';
+    appBarTail.textContent = '';
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    var html = '<div class="browser-history"><div class="browser-history-title">历史记录</div>';
+    BROWSER_HISTORY.forEach(function (it) {
+      html += '<div class="browser-h-item">' +
+        '<div class="browser-h-title">' + esc(it.title) + '</div>' +
+        '<div class="browser-h-url">' + esc(it.url) + '</div>' +
+      '</div>';
+    });
+    html += '</div><div class="browser-tools"><span>‹</span><span>›</span><span>分享</span><span>标签</span></div>';
+    appBody.innerHTML = html;
+    appBody.scrollTop = 0;
+    appView.hidden = false;
+  }
+
+  function openApp(name) {
+    markMainAppOpened(name);
+    if (name === 'wechat') {
+      wxTab = 'chats';
+      renderWechat();
+      return;
+    }
+    if (name === 'message') {
+      renderMessages();
+      return;
+    }
+    if (name === 'browser') {
+      renderBrowser();
+      return;
+    }
+    var app = APPS[name];
+    if (!app) return;
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    appView.className = 'app-view app-' + name;
+    appTitle.innerHTML = app.title;
+    appBarTail.textContent = app.tail || '';
+    appBody.innerHTML = app.body;
+    appBody.scrollTop = 0;
+    appView.hidden = false;
+  }
+
+  /* ---------- privacy system ---------- */
+  var MAIN_APPS = { wechat: 1, message: 1, phone: 1, photos: 1, browser: 1, taobao: 1 };
+  var openedMainApps = {};
+  var openedMainCount = 0;
+  var privacyUnlocked = false;
+
+  function markMainAppOpened(name) {
+    if (!MAIN_APPS[name] || openedMainApps[name]) return;
+    openedMainApps[name] = true;
+    openedMainCount++;
+  }
+
+  function promptPrivacy() {
+    ask('是否进入隐私系统？', [
+      { label: '进入', action: openPrivacyLock },
+      { label: '取消', action: function () {} }
+    ]);
+  }
+
+  function openPrivacyLock() {
+    cancelFingerprint();
+    privacyLock.hidden = false;
+    privacyHome.hidden = true;
+    privacyAppView.hidden = true;
+    setTheme('ink');
+  }
+
+  function exitPrivacy() {
+    cancelFingerprint();
+    privacyLock.hidden = true;
+    privacyHome.hidden = true;
+    privacyAppView.hidden = true;
+    setTheme('paper');
+  }
+
+  function xIcon(paths) {
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' + paths + '</svg>';
+  }
+  function forumPost() {
+    var actions =
+      '<button type="button" class="x-action" aria-label="回复">' + xIcon('<path d="M8 8h32v24H20l-9 9v-9H8z"/>') + '</button>' +
+      '<button type="button" class="x-action" aria-label="转发">' + xIcon('<path d="M14 18h24l-6-6M34 30H10l6 6"/>') + '</button>' +
+      '<button type="button" class="x-action" aria-label="喜欢">' + xIcon('<path d="M24 40C10 29 6 22 6 16c0-5 4-9 9-9 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 9 0 6-4 13-18 24z"/>') + '</button>' +
+      '<button type="button" class="x-action" aria-label="查看">' + xIcon('<path d="M10 38V24M20 38V14M30 38V20M40 38V28M8 42h32"/>') + '</button>' +
+      '<button type="button" class="x-action" aria-label="收藏">' + xIcon('<path d="M14 8h20v32l-10-7-10 7z"/>') + '</button>';
+    return '<article class="x-post">' +
+      '<span class="x-avatar"></span>' +
+      '<div class="x-post-main">' +
+        '<div class="x-post-head"><span class="x-name">待定</span><span class="x-handle">@待定</span><span class="x-time">· 待定</span></div>' +
+        '<p class="x-post-body">内容待定</p>' +
+        '<div class="x-actions">' + actions + '</div>' +
+      '</div>' +
+    '</article>';
+  }
+  var FORUM_HTML =
+    '<div class="x-forum">' +
+      '<div class="x-tabs">' +
+        '<button type="button" class="x-tab is-active">为你推荐</button>' +
+        '<button type="button" class="x-tab">正在关注</button>' +
+      '</div>' +
+      '<div class="x-feed">' + forumPost() + forumPost() + forumPost() + '</div>' +
+      '<button type="button" class="x-compose" aria-label="新建帖子">' +
+        xIcon('<path d="M31 6c-9 1-17 9-19 19l-2 8 8-2c10-2 18-10 19-19-1-4-2-6-6-6z"/><path d="M28 12L14 26"/>') +
+      '</button>' +
+      '<nav class="x-bottomnav">' +
+        '<button type="button" class="x-nav-btn is-active" aria-label="主页">' + xIcon('<path d="M8 22l16-14 16 14v18H28V28h-8v12H8z"/>') + '</button>' +
+        '<button type="button" class="x-nav-btn" aria-label="搜索">' + xIcon('<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>') + '</button>' +
+        '<button type="button" class="x-nav-btn" aria-label="通知">' + xIcon('<path d="M24 8c6 0 10 4 10 11 0 5 2 7 4 9H10c2-2 4-4 4-9 0-7 4-11 10-11z"/><path d="M20 34c1 3 2 4 4 4s3-1 4-4"/>') + '</button>' +
+        '<button type="button" class="x-nav-btn" aria-label="私信">' + xIcon('<rect x="7" y="11" width="34" height="26" rx="3"/><path d="M8 13l16 12 16-12"/>') + '</button>' +
+      '</nav>' +
+    '</div>';
+
+  function noteRow(skClass) {
+    return '<article class="note-row">' +
+      '<h3>未命名笔记</h3>' +
+      '<p class="note-meta">内容待定</p>' +
+      '<div class="note-sk ' + skClass + '"></div>' +
+    '</article>';
+  }
+  var NOTES_HTML =
+    '<div class="notes-app">' +
+      '<div class="notes-search">' +
+        '<div class="notes-search-box">' +
+          '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/></svg>' +
+          '<input type="search" placeholder="搜索笔记" aria-label="搜索笔记" readonly>' +
+        '</div>' +
+      '</div>' +
+      '<div class="notes-list">' + noteRow('w1') + noteRow('w2') + noteRow('w3') + '</div>' +
+      '<div class="notes-bottombar">' +
+        '<span class="notes-count">内容待定</span>' +
+        '<button type="button" class="notes-compose" aria-label="新建笔记">' +
+          '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38l2-9L34 7l7 7-22 22-9 2z"/><path d="M30 11l7 7"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+  function openPrivacyApp(name) {
+    if (name !== 'forum' && name !== 'notes') return;
+    var titles = { forum: '捉鬼师论坛', notes: '笔记' };
+    privacyAppTitle.textContent = titles[name];
+    privacyAppBarTail.textContent = name === 'forum' ? '···' : '';
+    privacyAppBody.className = 'privacy-app-body ' + (name === 'forum' ? 'body-forum' : 'body-notes');
+    privacyAppBody.innerHTML = name === 'forum' ? FORUM_HTML : NOTES_HTML;
+    if (name === 'forum') {
+      privacyAppBody.querySelectorAll('.x-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          privacyAppBody.querySelectorAll('.x-tab').forEach(function (t) { t.classList.remove('is-active'); });
+          tab.classList.add('is-active');
+        });
+      });
+    }
+    privacyAppView.hidden = false;
+  }
+
+  // 指纹：长按满 4 秒解锁，松手即重置
+  var FP_DURATION = 4000;
+  var FP_CIRC = 478;
+  var fpTimer = null;
+  var fpStart = 0;
+
+  function setFpProgress(p) {
+    fpRingFg.style.strokeDashoffset = String(FP_CIRC * (1 - p));
+    fpPct.textContent = p > 0 ? Math.floor(p * 100) + '%' : '';
+  }
+
+  function cancelFingerprint() {
+    if (fpTimer) { clearInterval(fpTimer); fpTimer = null; }
+    fpStart = 0;
+    fingerprintBtn.classList.remove('is-holding');
+    fpHint.textContent = '长按指纹 4 秒解锁';
+    setFpProgress(0);
+  }
+
+  function finishFingerprint() {
+    if (fpTimer) { clearInterval(fpTimer); fpTimer = null; }
+    fpStart = 0;
+    privacyLock.hidden = true;
+    privacyHome.hidden = false;
+    cancelFingerprint();
+  }
+
+  function startFingerprint() {
+    if (fpStart) return;
+    fpStart = Date.now();
+    fingerprintBtn.classList.add('is-holding');
+    fpHint.textContent = '正在验证指纹……';
+    fpTimer = setInterval(function () {
+      var p = (Date.now() - fpStart) / FP_DURATION;
+      if (p >= 1) { setFpProgress(1); finishFingerprint(); return; }
+      setFpProgress(p);
+    }, 40);
+  }
+
+  fingerprintBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    try { if (e.pointerId !== undefined) fingerprintBtn.setPointerCapture(e.pointerId); } catch (err) {}
+    startFingerprint();
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+    fingerprintBtn.addEventListener(ev, function () { if (fpStart) cancelFingerprint(); });
+  });
+  fingerprintBtn.addEventListener('pointerleave', function () { if (fpStart) cancelFingerprint(); });
+  fingerprintBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  fingerprintBtn.addEventListener('click', function (e) { e.preventDefault(); });
+  fingerprintBtn.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) startFingerprint(); }
+  });
+  fingerprintBtn.addEventListener('keyup', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { if (fpStart) cancelFingerprint(); }
+  });
+  document.getElementById('privacyLockCancel').addEventListener('click', exitPrivacy);
+  document.getElementById('privacyHomeExit').addEventListener('click', exitPrivacy);
+  privacyAppBack.onclick = function () { privacyAppView.hidden = true; };
+  document.querySelectorAll('[data-papp]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openPrivacyApp(btn.getAttribute('data-papp')); });
+  });
+
+  // 首次解锁后：右滑主屏进入隐私系统（每次刷新重置）
+  var swipeStart = null;
+  var lastSwipeAt = 0;
+  homeArea.addEventListener('pointerdown', function (e) {
+    if (!privacyUnlocked || !appView.hidden || !privacyLock.hidden || !privacyHome.hidden) return;
+    swipeStart = { x: e.clientX, y: e.clientY };
+  });
+  homeArea.addEventListener('pointermove', function (e) {
+    if (!swipeStart) return;
+    var dx = e.clientX - swipeStart.x;
+    if (dx > 0) homeArea.style.transform = 'translateX(' + Math.min(dx, 56) + 'px)';
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    homeArea.addEventListener(ev, function (e) {
+      if (!swipeStart) return;
+      var dx = e.clientX - swipeStart.x;
+      var dy = e.clientY - swipeStart.y;
+      swipeStart = null;
+      homeArea.style.transform = '';
+      if (ev === 'pointerup' && dx >= 70 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        lastSwipeAt = Date.now();
+        promptPrivacy();
+      }
+    });
+  });
+  homeArea.addEventListener('click', function (e) {
+    if (Date.now() - lastSwipeAt < 400) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  // 隐私主屏右滑返回普通主屏
+  var pSwipeStart = null;
+  var lastPSwipeAt = 0;
+  privacyHome.addEventListener('pointerdown', function (e) {
+    pSwipeStart = { x: e.clientX, y: e.clientY };
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    privacyHome.addEventListener(ev, function (e) {
+      if (!pSwipeStart) return;
+      var dx = e.clientX - pSwipeStart.x;
+      var dy = e.clientY - pSwipeStart.y;
+      pSwipeStart = null;
+      if (ev === 'pointerup' && dx >= 70 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        lastPSwipeAt = Date.now();
+        exitPrivacy();
+      }
+    });
+  });
+  privacyHome.addEventListener('click', function (e) {
+    if (Date.now() - lastPSwipeAt < 400) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  function closeApp() {
+    var wasOpen = !appView.hidden;
+    appBack.onclick = closeApp;
+    appFooter.hidden = true;
+    appFooter.innerHTML = '';
+    appBody.style.paddingBottom = '';
+    appView.hidden = true;
+    appView.className = 'app-view';
+    appBody.innerHTML = '';
+    appTitle.textContent = '';
+    appBarTail.textContent = '';
+    if (wasOpen && !privacyUnlocked && openedMainCount >= 6) {
+      privacyUnlocked = true;
+      promptPrivacy();
+    }
+  }
+
+  var willows = 3;
+  var wrongCount = 0;
+  var gentleMode = false;
+  var gentleEntering = false;
+  var enterTimer = null;
+  var storyTimer = null;
+
+  var WILLOW_SVG = '<path class="stem" d="M13 2 C13 8 12 14 10 21"/>' +
+    '<path class="leaf" d="M13 6 C16 5 18 7 18 10 C15 10 13 9 13 6 Z"/>' +
+    '<path class="leaf" d="M12 11 C15 10 17 12 17 15 C14 15 12 14 12 11 Z"/>' +
+    '<path class="leaf" d="M11 16 C14 15 16 17 16 20 C13 20 11 19 11 16 Z"/>';
+
+  function renderWillows() {
+    document.querySelectorAll('.willow-icons').forEach(function (box) {
+      box.innerHTML = '';
+      for (var i = 0; i < 3; i++) {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'willow' + (i < 3 - willows ? ' is-broken' : ''));
+        svg.innerHTML = WILLOW_SVG;
+        box.appendChild(svg);
+      }
+    });
+    document.querySelectorAll('.willow-count').forEach(function (el) {
+      el.textContent = willows + '/3';
+    });
+  }
+
+  function useWillow() {
+    if (willows <= 0) return false;
+    willows--;
+    renderWillows();
+    return true;
+  }
+  window.useWillow = useWillow;
+
+  function show(screen) {
+    [lockScreen, mainScreen].forEach(function (el) { el.hidden = el !== screen; });
+  }
+
+  function showMeme(lines) {
+    memeLines.innerHTML = '';
+    lines.forEach(function (text) {
+      var p = document.createElement('p');
+      p.className = 'meme-line';
+      p.textContent = text;
+      memeLines.appendChild(p);
+    });
+    memeRow.hidden = false;
+  }
+
+  function closeWillowModal() { willowModal.hidden = true; }
+  function closeStoryModal() { storyModal.hidden = true; }
+
+  function ask(text, buttons) {
+    storyModalText.textContent = text;
+    storyModalActions.innerHTML = '';
+    buttons.forEach(function (b, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'paper-btn';
+      btn.textContent = b.label;
+      btn.addEventListener('click', function () {
+        closeStoryModal();
+        b.action();
+      });
+      storyModalActions.appendChild(btn);
+      if (i === 0) setTimeout(function () { btn.focus(); }, 0);
+    });
+    storyModal.hidden = false;
+  }
+
+  function scene(img, text, avatar, after) {
+    if (storyTimer) { clearTimeout(storyTimer); storyTimer = null; }
+    storyFigure.src = img;
+    storyFigure.className = 'story-figure' + (avatar ? ' avatar' : '');
+    storyText.textContent = text || '';
+    storyText.hidden = !text;
+    storyOverlay.hidden = false;
+    if (after) storyTimer = setTimeout(after, 1500);
+  }
+
+  function hideStory() {
+    if (storyTimer) { clearTimeout(storyTimer); storyTimer = null; }
+    closeStoryModal();
+    storyOverlay.hidden = true;
+  }
+
+  function gentleEnter(lines) {
+    passwordInput.value = '';
+    lockHint.textContent = '';
+    showMeme(lines);
+    gentleEntering = true;
+    enterTimer = setTimeout(function () {
+      gentleEntering = false;
+      enterMain();
+    }, 4200);
+  }
+
+  function unlock() {
+    if (gentleEntering) return;
+    var value = passwordInput.value.trim();
+
+    if (gentleMode) {
+      if (value === PASSWORD) {
+        gentleEnter(['潼潼真厉害，我的潼潼最聪明了！欢迎潼潼……']);
+      } else {
+        gentleEnter([
+          '虽然密码不正确，但对于最亲近的人，密码从不是防备。',
+          '潼潼请进，秦梧的一切都属于你……'
+        ]);
+      }
+      return;
+    }
+
+    if (value === PASSWORD) {
+      lockHint.textContent = '';
+      passwordInput.value = '';
+      enterMain();
+      return;
+    }
+
+    wrongCount++;
+    passwordInput.value = '';
+    if (wrongCount <= HINTS.length) {
+      lockHint.textContent = HINTS[wrongCount - 1];
+      if (wrongCount === HINTS.length) {
+        willowModal.hidden = false;
+        willowYes.focus();
+        return;
+      }
+    }
+    passwordInput.focus();
+  }
+
+  function wishGood() {
+    scene(ART.avatar2, '真乖，亲爱的，本该如此', true, enterMain);
+  }
+
+  function wishBad() {
+    scene(ART.big3, '不好？为什么不好呢……', true, function () {
+      ask('确定折断第一根许愿柳吗？', [
+        { label: '是', action: function () {
+            ask('目前仅剩2根许愿柳，请谨慎合理使用', [
+              { label: '好', action: enterMain }
+            ]);
+          } },
+        { label: '否', action: function () {
+            scene(ART.big4, '', true, function () {
+              ask('向秦梧许愿好不好，亲爱的，要听话……', [
+                { label: '好', action: enterMain },
+                { label: '好', action: enterMain }
+              ]);
+            });
+          } }
+      ]);
+    });
+  }
+
+  function onWillowYes() {
+    useWillow();
+    closeWillowModal();
+    scene(ART.big1, '潼潼用许愿柳的时候，是向谁在许愿呢……', true, function () {
+      ask('向秦梧许愿好不好，我的潼潼……', [
+        { label: '好', action: wishGood },
+        { label: '不好', action: wishBad }
+      ]);
+    });
+  }
+
+  function onWillowNo() {
+    closeWillowModal();
+    gentleMode = true;
+    showMeme(['潼潼……']);
+    passwordInput.focus();
+  }
+
+  function enterMain() {
+    closeApp();
+    show(mainScreen);
+    setTheme('paper');
+  }
+
+  window.setTheme = function (name) {
+    var theme = name === 'ink' ? 'ink' : 'paper';
+    [lockScreen, mainScreen].forEach(function (el) { el.setAttribute('data-theme', theme); });
+  };
+
+  willowYes.addEventListener('click', onWillowYes);
+  willowNo.addEventListener('click', onWillowNo);
+  unlockBtn.addEventListener('click', unlock);
+  passwordInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+  passwordInput.addEventListener('input', function () { if (!gentleMode) lockHint.textContent = ''; });
+  appBack.onclick = closeApp;
+  document.querySelectorAll('.app').forEach(function (btn) {
+    btn.addEventListener('click', function () { openApp(btn.getAttribute('data-app')); });
+  });
+
+  updateBeijingTime();
+  setInterval(updateBeijingTime, 1000);
+  renderWillows();
+  setTheme('paper');
+  show(lockScreen);
+  passwordInput.focus();
+})();
+</script>
+</body>
+</html>
