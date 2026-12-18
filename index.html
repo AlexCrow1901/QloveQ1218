@@ -1306,11 +1306,6 @@ button, input { font: inherit; color: inherit; }
             <span class="app-label">电话</span>
           </button>
 
-          <button type="button" class="app" data-app="photos" aria-label="相册">
-            <span class="app-icon icon-photos"></span>
-            <span class="app-label">相册</span>
-          </button>
-
           <button type="button" class="app" data-app="browser" aria-label="浏览器">
             <span class="app-icon icon-browser">
               <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -1320,11 +1315,6 @@ button, input { font: inherit; color: inherit; }
               </svg>
             </span>
             <span class="app-label">浏览器</span>
-          </button>
-
-          <button type="button" class="app" data-app="taobao" aria-label="淘宝">
-            <span class="app-icon icon-taobao"><span class="tao">淘</span></span>
-            <span class="app-label">淘宝</span>
           </button>
         </div>
         <div class="home-dots" aria-hidden="true">
@@ -2054,7 +2044,7 @@ button, input { font: inherit; color: inherit; }
   }
 
   /* ---------- privacy system ---------- */
-  var MAIN_APPS = { wechat: 1, message: 1, phone: 1, photos: 1, browser: 1, taobao: 1 };
+  var MAIN_APPS = { wechat: 1, message: 1, phone: 1, browser: 1 };
   var openedMainApps = {};
   var openedMainCount = 0;
   var privacyUnlocked = false;
@@ -2292,7 +2282,7 @@ button, input { font: inherit; color: inherit; }
     appBody.innerHTML = '';
     appTitle.textContent = '';
     appBarTail.textContent = '';
-    if (wasOpen && !privacyUnlocked && openedMainCount >= 6) {
+    if (wasOpen && !privacyUnlocked && openedMainCount >= 4) {
       privacyUnlocked = true;
       promptPrivacy();
     }
