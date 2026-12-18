@@ -587,9 +587,18 @@ button, input { font: inherit; color: inherit; }
 }
 .x-poll-hint { margin-top: 8px; font-size: 12px; color: #8A8171; }
 .x-extra-link { margin: 4px 0 10px; font-size: 14px; color: #8A8171; }
-.x-actions { display: flex; justify-content: space-between; max-width: 340px; }
-.x-action { border: 0; background: none; color: #8A8171; display: flex; align-items: center; padding: 2px; cursor: pointer; font-weight: 400; }
-.x-action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.x-actions { display: flex; justify-content: space-between; max-width: 360px; gap: 6px; }
+.x-action { border: 0; background: none; color: #8A8171; display: inline-flex; align-items: center; gap: 4px; padding: 2px; cursor: pointer; font-weight: 400; font-size: 12px; min-width: 0; }
+.x-action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.x-action-count { font-size: 12px; color: #8A8171; line-height: 1; white-space: nowrap; }
+.x-pinned { display: inline-flex; align-items: center; gap: 6px; color: #8A8171; font-size: 12px; margin-bottom: 6px; }
+.x-pin-icon { font-size: 12px; color: #B8A98A; }
+.x-comments { margin-top: 10px; padding-top: 8px; border-top: 1px solid #2A2725; }
+.x-comment { padding: 6px 0; font-size: 13px; line-height: 1.55; color: #CFC6B2; }
+.x-comment-name { color: #E7DECC; margin-right: 6px; }
+.x-comment-text { color: #BEB5A2; }
+.x-comment-toggle { border: 0; background: none; color: #8A8171; font-size: 12px; padding: 4px 0 0; cursor: pointer; font-family: inherit; }
+.x-comment-toggle:hover { color: #B8A98A; }
 .x-compose { position: absolute; right: 16px; bottom: 74px; width: 52px; height: 52px; border-radius: 50%; border: 0; background: #D8C9A3; color: #1A1817; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.45); padding: 0; }
 .x-compose svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .x-bottomnav { flex: 0 0 auto; display: flex; border-top: 1px solid #2A2725; background: #131110; padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px)); }
@@ -2064,6 +2073,7 @@ button, input { font: inherit; color: inherit; }
     appBody.innerHTML = app.body;
     appBody.scrollTop = 0;
     appView.hidden = false;
+    if (name === 'forum') bindForumComments(appBody);
   }
 
   /* ---------- privacy system ---------- */
@@ -2105,24 +2115,978 @@ button, input { font: inherit; color: inherit; }
     return '<svg viewBox="0 0 48 48" aria-hidden="true">' + paths + '</svg>';
   }
   var FORUM_POSTS = [
-    { name: '夜班打工人', handle: '@夜班打工人', time: '39分钟前', text: '最近老是失眠，一到半夜就听见楼上传来弹珠声，可楼上明明没人住啊· 有没有懂的老哥解释一下？是不是水管热胀冷缩？' },
-    { name: '肥宅快乐水', handle: '@肥宅快乐水', time: '56分钟前', text: '刚才下班路过老城区那条巷子，看见一个穿白衣服的女孩蹲在路灯下烧纸钱，吓得我绕道走了。讲真，现在年轻人祭拜方式都这么新潮了吗？' },
-    { name: '铲屎官日常', handle: '@铲屎官日常', time: '1小时前', text: '我家猫昨晚对着客厅空无一人的角落炸毛哈气，还一直盯着看。我跟着看了半天啥也没有，但心里毛毛的。要不要带猫去驱虫？' },
-    { name: '不信邪的强子', handle: '@不信邪的强子', time: '1小时前', text: '黄历上说今天不宜搬家，我偏不信邪。新家钥匙插进门锁死活拧不动。最后找了开锁师傅，他说锁芯卡了个小纸团……' },
-    { name: '热心王阿姨', handle: '@热心王阿姨', time: '2小时前', text: '小区最近在搞文明祭祀宣传，禁止烧纸。可昨晚我亲眼看见楼下花坛边有个老太太在烧纸钱，保安路过却像没看见一样。我是不是该去配副眼镜了？' },
-    { name: '段子手阿明', handle: '@段子手阿明', time: '2小时前', text: '我发小说他晚上骑电动车回家，后视镜里突然出现一张惨白的脸贴着他肩膀笑。他一紧张摔沟里了，爬起来发现是个白色塑料袋挂在车后座上。笑死。' },
-    { name: '租房苦逼人', handle: '@租房苦逼人', time: '2小时前', text: '租的老房子浴室镜子裂了道缝，每次洗澡都感觉镜子里的人动作比我慢半拍。已经跟房东反映过了，他说是水汽导致的反光错觉。可我今天擦干镜子，裂缝里渗出了暗红色的水。' },
-    { name: '鬼故事发烧友', handle: '@鬼故事发烧友', time: '2小时前', text: '最近迷上了听深夜电台鬼故事，但每关键处收音机就会沙沙响，换台也没用。昨晚我对着收音机说了句：别闹，它居然安静了……' },
-    { name: '阳台观察员', handle: '@阳台观察员', time: '5小时前', text: '刚才在阳台晾衣服，看见对面楼顶有个穿红裙子的女人站着，一动不动盯着我这边。我拿手机想拍照，结果放大一看——是根绑着红塑料袋的晾衣杆。但那个晾衣杆，它好像刚刚对我挥了挥手· 你觉得我看到的到底是什么？', poll: ['红塑料袋被风吹动', '真的有问题'] },
-    { name: '沙雕网友欢乐', handle: '@沙雕网友欢乐', time: '6小时前', text: '分享一个我亲测有效的玄学小妙招：晚上走夜路害怕的时候，就把耳机音乐开到最大，然后大声唱《祖国不会忘记》。亲测能吓跑所有鬼——因为鬼也受不了你跑调。', extra: '点击展开：我的玄学歌单推荐' }
-  ];
-  function forumPost(p) {
+  {
+    "pinned": true,
+    "name": "论坛版务提醒",
+    "handle": "@forum_admin",
+    "time": "20小时前",
+    "text": "【版务提醒】本论坛欢迎灵异见闻、民俗记录、捉鬼师求助与经验交流。禁止事项：1）编造血光灾祸恐吓收费；2）发布害人咒术/违法内容；3）用“鬼图”引流带货；4）骚扰当事人。遇到可疑私信请截图举报。真真假假大家自己判断，但别把恐惧当生意。",
+    "likes": 1320,
+    "commentsCount": 16,
+    "reposts": 210,
+    "bookmarks": 344,
+    "comments": [
+      {
+        "name": "@anti_scam_110",
+        "text": "支持版务，最近骗子私信太多了。"
+      },
+      {
+        "name": "@热心王阿姨",
+        "text": "早该管管，吓唬老人最缺德。"
+      },
+      {
+        "name": "@清虚观·林玄",
+        "text": "正规从业者也受不了这种败名声的。"
+      },
+      {
+        "name": "@新来的",
+        "text": "新人报道，先看版规再发帖。"
+      },
+      {
+        "name": "@forum_admin",
+        "text": "回复@新来的：欢迎，文明发帖就好。"
+      }
+    ]
+  },
+  {
+    "name": "清虚观·林玄",
+    "handle": "@linxuan_talisman",
+    "time": "8分钟前",
+    "text": "最近私信问“能不能包灵”的人有点多，先说清楚：我这儿只做朱砂手写符，镇宅、护身、出行平安这些常规的。画符前会先问你家里最近啥情况，像失眠、吵架、老人摔跤这种，很多不是“撞邪”，先把现实问题排掉。真要做也得按你生辰和住址来写，不搞批发。想省事的别找我，我这边慢。",
+    "likes": 128,
+    "commentsCount": 9,
+    "reposts": 6,
+    "bookmarks": 57,
+    "comments": [
+      {
+        "name": "@夜行不迷路",
+        "text": "林师傅上次给我奶奶写的平安符，至少老人心里踏实了。"
+      },
+      {
+        "name": "@半信半疑王",
+        "text": "说得还算实在，不像那种一上来就吓人。"
+      },
+      {
+        "name": "@图省事",
+        "text": "那你这多久能做好？"
+      },
+      {
+        "name": "@清虚观·林玄",
+        "text": "回复@图省事：一般三天内，急单不接。"
+      },
+      {
+        "name": "@小城阿杰",
+        "text": "先问现实情况这步我认可。"
+      }
+    ]
+  },
+  {
+    "name": "八字小阁·周姨",
+    "handle": "@zhou_bazi",
+    "time": "19分钟前",
+    "text": "做八字这些年，最常见的不是大富大贵命，是普通人卡在换工作、结婚、搬家这几步。我这儿只看具体问题：合盘、择日、流年运势。出生时间尽量精确到小时，农历公历都行。不会说什么“你家有血光花钱消灾”，听到这类话你们也该躲远点。今晚还有两个空位。",
+    "likes": 203,
+    "commentsCount": 12,
+    "reposts": 8,
+    "bookmarks": 96,
+    "comments": [
+      {
+        "name": "@想改名的小李",
+        "text": "周姨之前给我看换工作，月份真对上了。"
+      },
+      {
+        "name": "@阿柒",
+        "text": "已私信，排队。"
+      },
+      {
+        "name": "@路过吃瓜",
+        "text": "算命这东西信则有吧。"
+      },
+      {
+        "name": "@周姨回",
+        "text": "回复@路过吃瓜：当个参考，不替你做决定。"
+      },
+      {
+        "name": "@小许同学",
+        "text": "择日多少钱？"
+      }
+    ]
+  },
+  {
+    "name": "城南旧闻录",
+    "handle": "@chengnan_story",
+    "time": "35分钟前",
+    "text": "我爸以前在老城区供销社上班，说仓库后面有条窄巷，晚上关门时总听见有人推木箱。可仓库锁着，第二天箱子也没动过。后来翻旧账本才知道，那巷子以前连着一间停尸的小屋，解放后才改的仓库。现在那片拆了，巷子没了，但我爸路过那块地还绕着走。",
+    "likes": 466,
+    "commentsCount": 15,
+    "reposts": 41,
+    "bookmarks": 132,
+    "comments": [
+      {
+        "name": "@老城区长大",
+        "text": "城南那片老房子确实阴，小时候都不敢去。"
+      },
+      {
+        "name": "@跑物流的老马",
+        "text": "木箱摩擦地面的声音我太熟了，半夜听见真瘆人。"
+      },
+      {
+        "name": "@记录员小许",
+        "text": "方便说是哪个供销社旧址吗？想做地方记录。"
+      },
+      {
+        "name": "@胆小勿进",
+        "text": "我家就住附近，晚上不敢遛弯。"
+      },
+      {
+        "name": "@城南旧闻录",
+        "text": "回复@记录员小许：私信你大概位置。"
+      }
+    ]
+  },
+  {
+    "name": "急寻捉鬼师（南市）",
+    "handle": "@nan_city_help",
+    "time": "47分钟前",
+    "text": "坐标南市莲花小区12栋3单元。家里老人最近三晚都说床尾站着个穿旧军装的人，不说话就站着。我们一开始以为老人做梦，今天早上发现他小腿有两块淤青。医院查了血常规和睡眠，医生说没大问题。家里也没监控，不敢乱装摄像头吓到老人。想找个靠谱师傅上门看看，最好先电话聊，骗子别来。",
+    "likes": 77,
+    "commentsCount": 18,
+    "reposts": 29,
+    "bookmarks": 24,
+    "comments": [
+      {
+        "name": "@江城捉鬼师-老胡",
+        "text": "先把老人房间夜灯装上，床尾别正对镜子。"
+      },
+      {
+        "name": "@同城小郑",
+        "text": "莲花小区以前是仓库改的？我听过类似传闻。"
+      },
+      {
+        "name": "@南市跑腿",
+        "text": "我私信你个本地老师傅电话，口碑还行。"
+      },
+      {
+        "name": "@护士小陈",
+        "text": "淤青也可能是夜里磕碰，先排查家居尖角。"
+      },
+      {
+        "name": "@nan_city_help",
+        "text": "回复@护士小陈：床边已经包了，还是新出的。"
+      }
+    ]
+  },
+  {
+    "name": "符纸手作铺",
+    "handle": "@fuzhi_store",
+    "time": "1小时前",
+    "text": "店里补货了：黄表纸、朱砂粉、狼毫小楷、符袋、檀墨条。只卖材料给会用的人，新手别一时上头，画错符比不画麻烦。顺便说句，买回去镇宅可以，别拿去恶作剧吓人，也别贴别人家门上。做这行最烦不守规矩的。",
+    "likes": 94,
+    "commentsCount": 11,
+    "reposts": 7,
+    "bookmarks": 63,
+    "comments": [
+      {
+        "name": "@画符学徒",
+        "text": "朱砂是辰砂吗？"
+      },
+      {
+        "name": "@fuzhi_store",
+        "text": "回复@画符学徒：是，标了产地，介意的别拍。"
+      },
+      {
+        "name": "@老手艺人",
+        "text": "材料店比成品店靠谱。"
+      },
+      {
+        "name": "@好奇宝宝",
+        "text": "贴别人门上会怎样？"
+      },
+      {
+        "name": "@清虚观·林玄",
+        "text": "回复@好奇宝宝：先不说灵不灵，邻里纠纷肯定有。"
+      }
+    ]
+  },
+  {
+    "name": "午夜值班室",
+    "handle": "@night_shift_log",
+    "time": "1小时前",
+    "text": "医院地库值班第五年，今晚又遇到怪事。电梯凌晨2:17自己从B1下到B2，门开了十几秒，外面空的。我调监控看，画面里有一帧像站着个人，个子很高，脸糊的。物业说是老监控拖影。我也想信，可电梯按键灯当时真亮了。",
+    "likes": 689,
+    "commentsCount": 23,
+    "reposts": 74,
+    "bookmarks": 210,
+    "comments": [
+      {
+        "name": "@设备维修工",
+        "text": "拖影会有，但按键灯亮说明真的被触发过。"
+      },
+      {
+        "name": "@胆小勿进",
+        "text": "哥你别一个人值夜班了。"
+      },
+      {
+        "name": "@夜班打工人",
+        "text": "我在停车场值班也怕电梯自己动。"
+      },
+      {
+        "name": "@医院后勤老张",
+        "text": "B2以前是杂物间，早年还堆过旧病床。"
+      },
+      {
+        "name": "@午夜值班室",
+        "text": "回复@医院后勤老张：别说了，我明晚请假。"
+      },
+      {
+        "name": "@路过打卡",
+        "text": "2:17这个时间点也太准了。"
+      }
+    ]
+  },
+  {
+    "name": "寻人启事型求助",
+    "handle": "@find_master_qiu",
+    "time": "2小时前",
+    "text": "新租的房子在老小区顶楼，白天都正常，一到晚上厨房就有油炸声，像锅里有东西在炸。我第一天以为楼下做夜宵，后来发现楼下空置。灶台没开，燃气也关了。物业查过管道说没漏气。有没有懂看宅的师傅能先线上看户型图？预算不高，但别糊弄我。",
+    "likes": 52,
+    "commentsCount": 16,
+    "reposts": 12,
+    "bookmarks": 11,
+    "comments": [
+      {
+        "name": "@修燃气的小陈",
+        "text": "先排查排水管和油烟机止逆阀。"
+      },
+      {
+        "name": "@租房苦逼人",
+        "text": "我之前也是，最后是楼上排水回声。"
+      },
+      {
+        "name": "@清虚观·林玄",
+        "text": "发户型图和厨房朝向我看一眼。"
+      },
+      {
+        "name": "@本地阿婆",
+        "text": "老小区顶楼夏天管道响很常见。"
+      },
+      {
+        "name": "@find_master_qiu",
+        "text": "回复@清虚观·林玄：已私信，谢谢师傅。"
+      }
+    ]
+  },
+  {
+    "name": "不收钱只记录",
+    "handle": "@folklore_notes",
+    "time": "2小时前",
+    "text": "我在做民俗记录，最近想整理“送别”的习俗。比如送灶、送桥、喊魂、烧纸、路口招手这些。不是看热闹，很多规矩背后其实是家里人不舍得。想问问大家：你们老家过世后头七、三七有什么讲究？哪些是老人一定要做的？",
+    "likes": 301,
+    "commentsCount": 27,
+    "reposts": 33,
+    "bookmarks": 188,
+    "comments": [
+      {
+        "name": "@粤西阿梅",
+        "text": "我们这边会在路口喊名字，怕小孩魂跟丢。"
+      },
+      {
+        "name": "@北方老周",
+        "text": "我们讲究头七晚上别锁死门。"
+      },
+      {
+        "name": "@回魂夜话",
+        "text": "我奶奶说别在门口哭名字。"
+      },
+      {
+        "name": "@民俗系学生",
+        "text": "博主开合集吧，太有价值了。"
+      },
+      {
+        "name": "@folklore_notes",
+        "text": "回复@民俗系学生：在整理了，后面会发。"
+      }
+    ]
+  },
+  {
+    "name": "梅花一卦",
+    "handle": "@meihua_yigua",
+    "time": "3小时前",
+    "text": "午后起卦，留三个问题。只看具体事：面试、搬家、感情去向、丢东西。不给赌博、借贷、生死吉凶下断语。报数字1-9三个，写清楚想问啥。解卦只说趋势和建议，听不听在你。",
+    "likes": 119,
+    "commentsCount": 34,
+    "reposts": 4,
+    "bookmarks": 28,
+    "comments": [
+      {
+        "name": "@阿远",
+        "text": "3、7、2，想问下周面试能不能过。"
+      },
+      {
+        "name": "@小何",
+        "text": "报数要按顺序吗？"
+      },
+      {
+        "name": "@meihua_yigua",
+        "text": "回复@小何：按你第一反应报。"
+      },
+      {
+        "name": "@路人甲",
+        "text": "不算生死这点挺好。"
+      },
+      {
+        "name": "@等结果",
+        "text": "前排围观。"
+      }
+    ]
+  },
+  {
+    "name": "老物件收购慎入",
+    "handle": "@antique_warn",
+    "time": "3小时前",
+    "text": "跑古玩市场这些年，劝一句：别贪便宜收来路不明的旧镜子、牌位、童鞋、喜枕。有些东西不一定“闹鬼”，但来路不好、气场差，放家里就是膈应。尤其那种卖家急着出手、还一直跟你讲“这东西有故事”的，先多想想。",
+    "likes": 642,
+    "commentsCount": 21,
+    "reposts": 103,
+    "bookmarks": 311,
+    "comments": [
+      {
+        "name": "@镜子恐惧症",
+        "text": "旧镜子真的有阴影。"
+      },
+      {
+        "name": "@古玩城小马",
+        "text": "也别全妖魔化，正规收藏没那么邪乎。"
+      },
+      {
+        "name": "@阳台观察员",
+        "text": "童鞋最瘆。"
+      },
+      {
+        "name": "@我差点买",
+        "text": "上个月差点收个旧相框。"
+      },
+      {
+        "name": "@antique_warn",
+        "text": "回复@我差点买：相框背面照片别乱留。"
+      }
+    ]
+  },
+  {
+    "name": "回魂夜话",
+    "handle": "@huihun_tales",
+    "time": "4小时前",
+    "text": "我奶奶走的那年，家里人总说头七会回来。我妈半夜一直坐在客厅等，门口灯也不关。后来奶奶生前的邻居来串门，说一句话我记到现在：“别把人喊回来看，路远，她也累。”那晚我妈把灯关了，睡了一觉。第二天太阳很大，像普通日子一样。",
+    "likes": 921,
+    "commentsCount": 18,
+    "reposts": 56,
+    "bookmarks": 267,
+    "comments": [
+      {
+        "name": "@想念外婆",
+        "text": "看哭了，真的。"
+      },
+      {
+        "name": "@清晨粥",
+        "text": "有些习俗是给活人一个台阶。"
+      },
+      {
+        "name": "@城南旧闻录",
+        "text": "写得很克制，但很难受。"
+      },
+      {
+        "name": "@小鱼睡不醒",
+        "text": "我也梦见过走远的人回头笑。"
+      },
+      {
+        "name": "@回魂夜话",
+        "text": "回复@想念外婆：抱抱。"
+      }
+    ]
+  },
+  {
+    "name": "江城捉鬼师-老胡",
+    "handle": "@laohu_catcher",
+    "time": "4小时前",
+    "text": "江城周边可接：宅屋不安、老人夜惊、店铺晦气重这些事。先说规矩：不直播，不拍视频，不拿客户家事炒作。先电话问情况，能用现实办法解决的就不往玄乎上扯。真遇到麻烦事，也按规矩办，不包票。",
+    "likes": 188,
+    "commentsCount": 14,
+    "reposts": 22,
+    "bookmarks": 86,
+    "comments": [
+      {
+        "name": "@找师傅的小吴",
+        "text": "现在愿意先排查现实问题的太少了。"
+      },
+      {
+        "name": "@南市跑腿",
+        "text": "胡师傅人靠谱。"
+      },
+      {
+        "name": "@吃瓜群众",
+        "text": "不直播这条好评。"
+      },
+      {
+        "name": "@江城捉鬼师-老胡",
+        "text": "回复@南市跑腿：谢老熟人抬举。"
+      }
+    ]
+  },
+  {
+    "name": "纸扎店小老板",
+    "handle": "@zhizha_shop",
+    "time": "5小时前",
+    "text": "清明快到了，店里忙起来。想提醒下：纸钱、元宝、莲花灯都是给亲人用的寄托，别听网上乱七八糟的“烧这个能发财/害人”。我们店不接害人单，不做邪门东西。前两天还有人问能不能扎小人，直接被我赶走了。",
+    "likes": 164,
+    "commentsCount": 10,
+    "reposts": 15,
+    "bookmarks": 43,
+    "comments": [
+      {
+        "name": "@孝顺女儿",
+        "text": "老板三观正。"
+      },
+      {
+        "name": "@路过",
+        "text": "居然真有人下这种单。"
+      },
+      {
+        "name": "@zhizha_shop",
+        "text": "回复@路过：多了去了。"
+      },
+      {
+        "name": "@北方老周",
+        "text": "清明还是规规矩矩祭拜好。"
+      }
+    ]
+  },
+  {
+    "name": "西郊鬼屋打工人",
+    "handle": "@haunted_house_staff",
+    "time": "5小时前",
+    "text": "我在西郊真人鬼屋上班，平时最不怕NPC，怕的是道具自己动。我们有个地下病房场景，里面摆了张旧病床和假病历。昨晚打烊我去关灯，病历本明明合着，出来后听见“啪”一声翻页。监控里看不到人，但病历确实翻开了，停在“出院日期：空白”那页。",
+    "likes": 1532,
+    "commentsCount": 36,
+    "reposts": 188,
+    "bookmarks": 409,
+    "comments": [
+      {
+        "name": "@密室玩家",
+        "text": "这不比鬼屋刺激多了？"
+      },
+      {
+        "name": "@胆小勿进",
+        "text": "出院日期空白也太会了。"
+      },
+      {
+        "name": "@道具师小唐",
+        "text": "有些旧道具来路不明，真别乱捡。"
+      },
+      {
+        "name": "@西郊鬼屋打工人",
+        "text": "回复@道具师小唐：那张床是老板旧货市场收的。"
+      },
+      {
+        "name": "@午夜值班室",
+        "text": "病房场景为什么都这么邪。"
+      },
+      {
+        "name": "@路人甲",
+        "text": "建议报警式关灯：拔腿就跑。"
+      }
+    ]
+  },
+  {
+    "name": "问事不如问己",
+    "handle": "@calm_dao",
+    "time": "6小时前",
+    "text": "最近后台好多私信：是不是被跟了？是不是被下咒了？我一般先问三件事：最近睡多久？家里灯光和噪音咋样？有没有欠钱焦虑？很多“撞邪感”是身体和情绪在报警。真遇到解释不了的异常，再去找靠谱的人看，不丢人。",
+    "likes": 277,
+    "commentsCount": 13,
+    "reposts": 35,
+    "bookmarks": 104,
+    "comments": [
+      {
+        "name": "@熬夜冠军",
+        "text": "骂醒了。"
+      },
+      {
+        "name": "@玄学小白",
+        "text": "那怎么判断该找谁？"
+      },
+      {
+        "name": "@calm_dao",
+        "text": "回复@玄学小白：先医生/物业/家人，再找口碑好的师傅。"
+      },
+      {
+        "name": "@阿柒",
+        "text": "现实问题和玄学问题有时候会一起出现。"
+      }
+    ]
+  },
+  {
+    "name": "南巷二手店",
+    "handle": "@nanxiang_shop",
+    "time": "6小时前",
+    "text": "店里收了一面民国铜镜，镜背缠枝纹很漂亮，本来想擦亮了卖给收藏的。结果昨晚关店前我随手一照，镜子里灯好像暗了一下，人脸也慢半拍。我自己吓自己都不敢关门了。今天挂出来卖，懂行的来看，怕的就别买，别说我没提醒。",
+    "likes": 98,
+    "commentsCount": 20,
+    "reposts": 11,
+    "bookmarks": 19,
+    "comments": [
+      {
+        "name": "@antique_warn",
+        "text": "你都怕了还挂出来？"
+      },
+      {
+        "name": "@玩铜器的阿泽",
+        "text": "老铜镜折射会变形，正常。"
+      },
+      {
+        "name": "@镜子恐惧症",
+        "text": "慢半拍那句直接把我送走。"
+      },
+      {
+        "name": "@nanxiang_shop",
+        "text": "回复@玩铜器的阿泽：白天没事，晚上就怪。"
+      },
+      {
+        "name": "@路过",
+        "text": "建议送庙里处理一下。"
+      }
+    ]
+  },
+  {
+    "name": "求助：孩子总说有人敲窗",
+    "handle": "@mom_help_77",
+    "time": "7小时前",
+    "text": "我家住6楼，最近一周孩子总说“窗户上有人敲”。前两天我以为他做梦，昨晚我陪睡，真听见两声很轻的“哒哒”。窗外没有树，也没有脚手架。孩子说看到一个小孩脸贴在玻璃上。我不敢在孩子面前慌，白天又装作没事。有没有靠谱的人能给点建议？",
+    "likes": 134,
+    "commentsCount": 25,
+    "reposts": 44,
+    "bookmarks": 36,
+    "comments": [
+      {
+        "name": "@高空作业老李",
+        "text": "6楼也可能是风吸、窗框松动，先录音。"
+      },
+      {
+        "name": "@江城捉鬼师-老胡",
+        "text": "先排查物理原因，再看孩子是不是最近受惊。"
+      },
+      {
+        "name": "@抱抱楼主",
+        "text": "别吓孩子，晚上窗帘拉严。"
+      },
+      {
+        "name": "@小区物业小王",
+        "text": "我可以帮忙查外墙。"
+      },
+      {
+        "name": "@mom_help_77",
+        "text": "回复@小区物业小王：谢谢，已经联系物业了。"
+      }
+    ]
+  },
+  {
+    "name": "镜屋逃脱体验差评",
+    "handle": "@mirror_room_esc",
+    "time": "7小时前",
+    "text": "周末和朋友去玩镜屋密室，里面灯一闪一闪的。我走到拐角时看到镜子里有个穿红裙子的工作人员站我后面，我回头没人。出来后我问老板，今天根本没有红裙NPC。朋友还笑我被吓傻了，可我手机前置摄像头里真的拍到一点红影。",
+    "likes": 864,
+    "commentsCount": 29,
+    "reposts": 97,
+    "bookmarks": 203,
+    "comments": [
+      {
+        "name": "@密室玩家",
+        "text": "镜屋最容易出心理错觉。"
+      },
+      {
+        "name": "@拍照党",
+        "text": "前置镜头确实容易出红影，但也看情况。"
+      },
+      {
+        "name": "@西郊鬼屋打工人",
+        "text": "我们同行有规定，镜屋必须双人巡场。"
+      },
+      {
+        "name": "@不敢玩密室",
+        "text": "这就是我不玩镜屋的原因。"
+      },
+      {
+        "name": "@mirror_room_esc",
+        "text": "回复@拍照党：我也希望是镜头问题。"
+      }
+    ]
+  },
+  {
+    "name": "线下小摊算命",
+    "handle": "@street_bazi",
+    "time": "8小时前",
+    "text": "周末在人民公园北门摆摊，测字、看手相、排小盘。二十块一问，不包改命。很多人其实不是来算命，是想找个人说说话。我听得多了，也就不爱吓唬人。你要真想问，带个具体问题来，别问“我这辈子咋样”。",
+    "likes": 76,
+    "commentsCount": 9,
+    "reposts": 3,
+    "bookmarks": 12,
+    "comments": [
+      {
+        "name": "@公园遛弯大爷",
+        "text": "上次看见你，摊前人不少。"
+      },
+      {
+        "name": "@大学生小周",
+        "text": "20块听人聊天也不亏。"
+      },
+      {
+        "name": "@八字小阁·周姨",
+        "text": "说得对，具体问题才好看。"
+      },
+      {
+        "name": "@street_bazi",
+        "text": "回复@大学生小周：哈哈，茶水自备。"
+      }
+    ]
+  },
+  {
+    "name": "被猫救了的一晚",
+    "handle": "@cat_saved_me",
+    "time": "9小时前",
+    "text": "昨天加班到11点，楼道灯坏了。我走到五楼拐角准备上最后一段，家里的橘猫突然从门缝里钻出来，死命咬我裤脚往回拽。我低头一看，台阶边上水泥裂开一大块，踩下去可能就滚下去了。以前总觉得猫通灵，这回不管是不是通灵，都得给它加罐头。",
+    "likes": 1688,
+    "commentsCount": 24,
+    "reposts": 91,
+    "bookmarks": 255,
+    "comments": [
+      {
+        "name": "@铲屎官日常",
+        "text": "猫猫立大功。"
+      },
+      {
+        "name": "@唯物主义者",
+        "text": "猫对危险和声音更敏感，但还是很牛。"
+      },
+      {
+        "name": "@摸鱼侠",
+        "text": "猫：罐头记得加热。"
+      },
+      {
+        "name": "@mom_help_77",
+        "text": "小动物有时候真比人敏感。"
+      },
+      {
+        "name": "@cat_saved_me",
+        "text": "回复@铲屎官日常：已经三罐了。"
+      }
+    ]
+  },
+  {
+    "name": "招兼职抄经（正规）",
+    "handle": "@script_copy",
+    "time": "9小时前",
+    "text": "寺庙文创店招抄经兼职，按页结算，要求字迹工整，内容是公开经文。线下取件交件，不收押金，不拉收费群，不搞“抄经转运”那套。最近骗子太多，大家找兼职都留个心眼。",
+    "likes": 109,
+    "commentsCount": 8,
+    "reposts": 17,
+    "bookmarks": 72,
+    "comments": [
+      {
+        "name": "@找兼职的琳琳",
+        "text": "不收押金就靠谱很多。"
+      },
+      {
+        "name": "@防骗小助手",
+        "text": "别把身份证正反面随便给。"
+      },
+      {
+        "name": "@script_copy",
+        "text": "回复@防骗小助手：只看试写页。"
+      },
+      {
+        "name": "@学生党阿文",
+        "text": "周末能做吗？"
+      }
+    ]
+  },
+  {
+    "name": "我哥说他见过“送路人”",
+    "handle": "@old_town_kid",
+    "time": "10小时前",
+    "text": "我哥以前在殡仪馆跑车，最怕凌晨回库。说有次路口看见个老人提白灯笼慢慢走，他按喇叭老人也不回头。后来同事说那地方早年夜里真有人提灯给送殡队引路，习惯留到现在。真假不知道，但我哥后来再没走过那条路。",
+    "likes": 533,
+    "commentsCount": 17,
+    "reposts": 62,
+    "bookmarks": 160,
+    "comments": [
+      {
+        "name": "@夜班打工人",
+        "text": "殡仪馆夜班故事真的多。"
+      },
+      {
+        "name": "@不怕不怕",
+        "text": "白灯笼这个细节太吓人。"
+      },
+      {
+        "name": "@记录员小许",
+        "text": "这个像地方习俗和传闻混在一起了。"
+      },
+      {
+        "name": "@old_town_kid",
+        "text": "回复@记录员小许：我哥说他也分不清。"
+      }
+    ]
+  },
+  {
+    "name": "民宿老板的求助帖",
+    "handle": "@guesthouse_wang",
+    "time": "11小时前",
+    "text": "我在郊区开民宿，最近住客总反馈二楼走廊尽头房间“半夜有人走路”。我自己去睡过两晚，凌晨三点左右真听见拖鞋声，从走廊一头走到我门口停下，但猫眼外没人。那间房以前是老宅主人的卧室。想找懂行的看看，不想把事闹大。",
+    "likes": 356,
+    "commentsCount": 22,
+    "reposts": 49,
+    "bookmarks": 98,
+    "comments": [
+      {
+        "name": "@江城捉鬼师-老胡",
+        "text": "先查木地板热胀冷缩和隔音。"
+      },
+      {
+        "name": "@装修师傅老周",
+        "text": "老木地板夜里会响，但“停门口”就怪了。"
+      },
+      {
+        "name": "@胆小游客",
+        "text": "民宿名字别说，我怕我住过。"
+      },
+      {
+        "name": "@guesthouse_wang",
+        "text": "回复@江城捉鬼师-老胡：地板查过了。"
+      }
+    ]
+  },
+  {
+    "name": "关于“梦见去世亲人”",
+    "handle": "@dream_listener",
+    "time": "12小时前",
+    "text": "后台常有人问：梦见去世亲人到底好不好？我觉得先别急着神化。很多梦是思念、愧疚、压力。也有人梦得很真实，醒来记得清清楚楚。如果梦是温柔的，就当是道别；如果反复噩梦、影响生活，就该找人聊聊，也可以找靠谱师傅看。",
+    "likes": 402,
+    "commentsCount": 19,
+    "reposts": 38,
+    "bookmarks": 176,
+    "comments": [
+      {
+        "name": "@回魂夜话",
+        "text": "我赞同，梦不一定是坏事。"
+      },
+      {
+        "name": "@小鱼睡不醒",
+        "text": "我梦见我爸在厨房做饭，醒来哭了但很安心。"
+      },
+      {
+        "name": "@夜里出汗",
+        "text": "我总梦见被追，分不清是梦还是别的。"
+      },
+      {
+        "name": "@calm_dao",
+        "text": "重复噩梦建议先看心理状态。"
+      }
+    ]
+  },
+  {
+    "name": "卖符骗子曝光",
+    "handle": "@anti_scam_110",
+    "time": "12小时前",
+    "text": "曝个骗子套路：先加你好友说“看你面相不好”，再发几张模糊“灵异图”，接着说你家祖坟/房子有问题，最后让你转998买转运符，还催你“今晚不化解就晚了”。记住：真懂行的不会这么恐吓催款。",
+    "likes": 1104,
+    "commentsCount": 31,
+    "reposts": 245,
+    "bookmarks": 402,
+    "comments": [
+      {
+        "name": "@清虚观·林玄",
+        "text": "这种败类太多，真烦。"
+      },
+      {
+        "name": "@差点被骗",
+        "text": "一模一样！连998都一样。"
+      },
+      {
+        "name": "@八字小阁·周姨",
+        "text": "恐吓+限时+转账=骗子。"
+      },
+      {
+        "name": "@新来的",
+        "text": "谢谢提醒，差点信。"
+      },
+      {
+        "name": "@anti_scam_110",
+        "text": "回复@新来的：截图保留，直接举报。"
+      }
+    ]
+  },
+  {
+    "name": "老楼电梯的规则",
+    "handle": "@building_7",
+    "time": "13小时前",
+    "text": "我住的老楼电梯最近很怪，凌晨偶尔会自动停4楼。物业查了按键板说老化。可奇怪的是，住户群里老人说这楼最早图纸没4楼，那层原来是设备夹层。后来改建才有了门牌。最近我坐电梯都不敢看门外的反光。",
+    "likes": 488,
+    "commentsCount": 20,
+    "reposts": 58,
+    "bookmarks": 144,
+    "comments": [
+      {
+        "name": "@电梯维保员",
+        "text": "设备夹层改楼层挺常见。"
+      },
+      {
+        "name": "@租房苦逼人",
+        "text": "但为什么只停4楼？"
+      },
+      {
+        "name": "@城市考古",
+        "text": "老楼改造史很多都挺乱。"
+      },
+      {
+        "name": "@胆小勿进",
+        "text": "反光那句别写了。"
+      }
+    ]
+  },
+  {
+    "name": "求八字合婚（认真）",
+    "handle": "@serious_match",
+    "time": "14小时前",
+    "text": "我和对象准备订婚，两边老人想看八字合婚。我们自己不太迷信，但也不想扫了长辈的兴。想找个说话客观的师傅，别一上来就“犯冲”“克夫克妻”。能不能把优缺点、相处节奏讲明白就行？",
+    "likes": 63,
+    "commentsCount": 15,
+    "reposts": 2,
+    "bookmarks": 21,
+    "comments": [
+      {
+        "name": "@八字小阁·周姨",
+        "text": "合婚应该看互补，不是吓人。"
+      },
+      {
+        "name": "@过来人",
+        "text": "能好好沟通已经很好了。"
+      },
+      {
+        "name": "@meihua_yigua",
+        "text": "别找那种张口就要化解费的。"
+      },
+      {
+        "name": "@serious_match",
+        "text": "回复@八字小阁·周姨：周姨可接吗？"
+      }
+    ]
+  },
+  {
+    "name": "山里夜路捡到的红绳",
+    "handle": "@hiker_lin",
+    "time": "15小时前",
+    "text": "上周徒步露营，山脚小路边捡到一根红绳，绑着小铜铃，挺旧。我当时觉得好看想挂包上，本地大哥一把按住说“山里的东西别乱拿，尤其是系铃铛的”。我们就放回去了。回程路上谁也没提这事，但那天晚上风吹帐篷，铃铛声总像在耳边。",
+    "likes": 355,
+    "commentsCount": 18,
+    "reposts": 36,
+    "bookmarks": 121,
+    "comments": [
+      {
+        "name": "@calm_dao",
+        "text": "不乱拿是对的，尊重当地习俗。"
+      },
+      {
+        "name": "@户外老驴",
+        "text": "山里讲究多，听本地人没错。"
+      },
+      {
+        "name": "@爱捡小东西",
+        "text": "还好没带回家。"
+      },
+      {
+        "name": "@hiker_lin",
+        "text": "回复@户外老驴：以后不手贱了。"
+      }
+    ]
+  },
+  {
+    "name": "帮邻居找猫的离奇经历",
+    "handle": "@orange_cat7",
+    "time": "17小时前",
+    "text": "邻居家橘猫丢了三天，全楼都贴了寻猫启事。昨晚我下楼扔垃圾，听见荒地里有人学猫叫，“喵——”得特别像人。我壮着胆子过去，手机电筒一照，没人，草动了一下，橘猫自己钻出来蹭我裤腿。回头想想，那声猫叫不像猫，也不像人。",
+    "likes": 702,
+    "commentsCount": 26,
+    "reposts": 73,
+    "bookmarks": 168,
+    "comments": [
+      {
+        "name": "@铲屎官日常",
+        "text": "猫找回来就行，细节别回味。"
+      },
+      {
+        "name": "@深夜地铁见闻",
+        "text": "学人学猫的桥段太经典了。"
+      },
+      {
+        "name": "@不信邪的强子",
+        "text": "可能是风声。"
+      },
+      {
+        "name": "@orange_cat7",
+        "text": "回复@不信邪的强子：风声不会叫我名字后面的“喵”。"
+      },
+      {
+        "name": "@胆小勿进",
+        "text": "看到最后一句我毛了。"
+      }
+    ]
+  },
+  {
+    "name": "旧货市场的木偶",
+    "handle": "@puppet_room",
+    "time": "18小时前",
+    "text": "昨天下雨去旧货市场躲雨，看见一排老木偶，脸都裂了，摊主说是早年剧团的。我随手拍了张照，回家发现照片里最中间那个木偶脑袋歪着，但我拍的时候明明是正的。今早再去，摊主说那个昨天就卖出去了。买家是谁他也没看清，只记得对方戴手套。",
+    "likes": 945,
+    "commentsCount": 33,
+    "reposts": 121,
+    "bookmarks": 264,
+    "comments": [
+      {
+        "name": "@西郊鬼屋打工人",
+        "text": "旧道具和旧木偶都别乱碰。"
+      },
+      {
+        "name": "@拍照党",
+        "text": "你还有原图吗？看看EXIF。"
+      },
+      {
+        "name": "@道具师小唐",
+        "text": "剧团木偶确实有讲究，收台要封箱。"
+      },
+      {
+        "name": "@不怕不怕",
+        "text": "戴手套那个细节更吓人。"
+      },
+      {
+        "name": "@puppet_room",
+        "text": "回复@拍照党：原图在，发不出来，太糊。"
+      },
+      {
+        "name": "@antique_warn",
+        "text": "这种东西卖得快反而不正常。"
+      }
+    ]
+  }
+];
+
+  function forumAction(iconPaths, count, label) {
+    return '<button type="button" class="x-action" aria-label="' + esc(label) + '">' + xIcon(iconPaths) + '<span class="x-action-count">' + esc(String(count)) + '</span></button>';
+  }
+  function forumPost(p, idx) {
     var actions =
-      '<button type="button" class="x-action" aria-label="回复">' + xIcon('<path d="M8 8h32v24H20l-9 9v-9H8z"/>') + '</button>' +
-      '<button type="button" class="x-action" aria-label="转发">' + xIcon('<path d="M14 18h24l-6-6M34 30H10l6 6"/>') + '</button>' +
-      '<button type="button" class="x-action" aria-label="喜欢">' + xIcon('<path d="M24 40C10 29 6 22 6 16c0-5 4-9 9-9 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 9 0 6-4 13-18 24z"/>') + '</button>' +
-      '<button type="button" class="x-action" aria-label="查看">' + xIcon('<path d="M10 38V24M20 38V14M30 38V20M40 38V28M8 42h32"/>') + '</button>' +
-      '<button type="button" class="x-action" aria-label="收藏">' + xIcon('<path d="M14 8h20v32l-10-7-10 7z"/>') + '</button>';
+      forumAction('<path d="M8 8h32v24H20l-9 9v-9H8z"/>', p.commentsCount || 0, '回复') +
+      forumAction('<path d="M14 18h24l-6-6M34 30H10l6 6"/>', p.reposts || 0, '转发') +
+      forumAction('<path d="M24 40C10 29 6 22 6 16c0-5 4-9 9-9 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 9 0 6-4 13-18 24z"/>', p.likes || 0, '喜欢') +
+      forumAction('<path d="M14 8h20v32l-10-7-10 7z"/>', p.bookmarks || 0, '收藏');
     var extra = '';
     if (p.poll && p.poll.length) {
       extra = '<div class="x-poll">' + p.poll.map(function (o) { return '<div class="x-poll-option">' + esc(o) + '</div>'; }).join('') + '<div class="x-poll-hint">点击按钮参与调查</div></div>';
@@ -2130,15 +3094,42 @@ button, input { font: inherit; color: inherit; }
     if (p.extra) {
       extra += '<div class="x-extra-link">' + esc(p.extra) + '</div>';
     }
+    var comments = (p.comments || []);
+    var commentsHtml = '';
+    if (comments.length) {
+      commentsHtml = '<div class="x-comments" data-comments="' + idx + '">' +
+        '<div class="x-comments-list" id="x-comments-' + idx + '" hidden>' +
+          comments.map(function (c) {
+            return '<div class="x-comment"><span class="x-comment-name">' + esc(c.name) + '</span><span class="x-comment-text">' + esc(c.text) + '</span></div>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="x-comment-toggle" data-toggle-comments="' + idx + '">展开' + comments.length + '条评论</button>' +
+      '</div>';
+    }
     return '<article class="x-post">' +
       '<span class="x-avatar"></span>' +
       '<div class="x-post-main">' +
+        (p.pinned ? '<div class="x-pinned"><span class="x-pin-icon">📌</span><span>置顶</span></div>' : '') +
         '<div class="x-post-head"><span class="x-name">' + esc(p.name) + '</span><span class="x-handle">' + esc(p.handle) + '</span><span class="x-time">· ' + esc(p.time) + '</span></div>' +
         (p.text ? '<p class="x-post-body">' + esc(p.text) + '</p>' : '') +
         extra +
         '<div class="x-actions">' + actions + '</div>' +
+        commentsHtml +
       '</div>' +
     '</article>';
+  }
+  function bindForumComments(root) {
+    root.querySelectorAll('[data-toggle-comments]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = btn.getAttribute('data-toggle-comments');
+        var list = root.querySelector('#x-comments-' + idx);
+        if (!list) return;
+        var hidden = list.hidden;
+        list.hidden = !hidden;
+        var n = list.querySelectorAll('.x-comment').length;
+        btn.textContent = hidden ? '收起评论' : ('展开' + n + '条评论');
+      });
+    });
   }
   var FORUM_HTML =
     '<div class="x-forum">' +
@@ -2146,7 +3137,7 @@ button, input { font: inherit; color: inherit; }
         '<button type="button" class="x-tab is-active">为你推荐</button>' +
         '<button type="button" class="x-tab">正在关注</button>' +
       '</div>' +
-      '<div class="x-feed">' + FORUM_POSTS.map(function (p) { return forumPost(p); }).join('') + '</div>' +
+      '<div class="x-feed">' + FORUM_POSTS.map(function (p, i) { return forumPost(p, i); }).join('') + '</div>' +
       '<button type="button" class="x-compose" aria-label="新建帖子">' +
         xIcon('<path d="M31 6c-9 1-17 9-19 19l-2 8 8-2c10-2 18-10 19-19-1-4-2-6-6-6z"/><path d="M28 12L14 26"/>') +
       '</button>' +
@@ -2157,7 +3148,6 @@ button, input { font: inherit; color: inherit; }
         '<button type="button" class="x-nav-btn" aria-label="私信">' + xIcon('<rect x="7" y="11" width="34" height="26" rx="3"/><path d="M8 13l16 12 16-12"/>') + '</button>' +
       '</nav>' +
     '</div>';
-
   function noteRow(skClass) {
     return '<article class="note-row">' +
       '<h3>未命名笔记</h3>' +
@@ -2196,6 +3186,7 @@ button, input { font: inherit; color: inherit; }
           tab.classList.add('is-active');
         });
       });
+      bindForumComments(privacyAppBody);
     }
     privacyAppView.hidden = false;
   }
