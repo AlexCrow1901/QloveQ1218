@@ -596,6 +596,7 @@ button, input { font: inherit; color: inherit; }
 .x-comments { margin-top: 10px; padding-top: 8px; border-top: 1px solid #2A2725; }
 .x-comment { padding: 6px 0; font-size: 13px; line-height: 1.55; color: #CFC6B2; }
 .x-comment-name { color: #E7DECC; margin-right: 6px; }
+.x-comment-reply { color: #8A8171; margin: 0 4px; font-size: 12px; }
 .x-comment-text { color: #BEB5A2; }
 .x-comment-toggle { border: 0; background: none; color: #8A8171; font-size: 12px; padding: 4px 0 0; cursor: pointer; font-family: inherit; }
 .x-comment-toggle:hover { color: #B8A98A; }
@@ -3078,6 +3079,48 @@ button, input { font: inherit; color: inherit; }
   }
 ];
 
+  var FORUM_FOLLOWING_POSTS = [
+  {
+    "name": "【肖侠客】",
+    "handle": "@肖侠客",
+    "time": "刚刚",
+    "text": "求助！有没有人知道为什么会梦见陌生人，还会爱上她？最近总是梦见一个陌生女孩，我好像心动了，但是她好像不是这个世界的人……我在梦里可以去她的世界，发现她房间都是我的海报啥的……啊这是什么情况？是我的幻想吗？难道我最近熬大夜寡疯了吗？实在搜不到，只好来论坛搜了。\nps.她不是鬼！我自己就是捉鬼师，能分清楚是人是鬼。梦里她的生活特别真实，反倒是我，在她的世界，处于一个旁人看不见摸不着的状态。\n好吧，我只是害怕。害怕这只是我的梦。",
+    "likes": 326,
+    "commentsCount": 6,
+    "reposts": 41,
+    "bookmarks": 88,
+    "comments": [
+      {
+        "name": "晓柳",
+        "text": "是不是跨次元？现在蛮常见的，据说还专门为你们这样的设立了跨次元恋爱论坛。"
+      },
+      {
+        "name": "anti-scam",
+        "replyTo": "晓柳",
+        "text": "我就是！我老婆是三次元的，不过是我先找上她的，嘿嘿我们现在很幸福……"
+      },
+      {
+        "name": "匿名",
+        "text": "我来科普！首先恭喜楼主！不是幻想，是你的爱情来了！这种情况是，在另一个世界，有一个女孩选中了你，就会有莫名的引力把你吸引过去，你做梦就是宇宙在暗示你。当然，也有可能是机缘巧合下，你选中了异世界的某个女孩，然后你努力吸引她，让宇宙向她暗示你的存在……"
+      },
+      {
+        "name": "热心陌生人",
+        "text": "借楼问一下，谁还有跨次元恋爱论坛来着？我记得我之前加了，怎么找不着了？"
+      },
+      {
+        "name": "孤勇者秦大侠",
+        "replyTo": "热心陌生人",
+        "text": "据说最近论坛翻新，所以锁了，应该要一两个月。"
+      },
+      {
+        "name": "热心陌生人",
+        "replyTo": "孤勇者秦大侠",
+        "text": "噢噢好谢谢！"
+      }
+    ]
+  }
+];
+
   function forumAction(iconPaths, count, label) {
     return '<button type="button" class="x-action" aria-label="' + esc(label) + '">' + xIcon(iconPaths) + '<span class="x-action-count">' + esc(String(count)) + '</span></button>';
   }
@@ -3100,7 +3143,9 @@ button, input { font: inherit; color: inherit; }
       commentsHtml = '<div class="x-comments" data-comments="' + idx + '">' +
         '<div class="x-comments-list" id="x-comments-' + idx + '" hidden>' +
           comments.map(function (c) {
-            return '<div class="x-comment"><span class="x-comment-name">' + esc(c.name) + '</span><span class="x-comment-text">' + esc(c.text) + '</span></div>';
+            var nameHtml = esc(c.name);
+            if (c.replyTo) nameHtml += '<span class="x-comment-reply"> 回复 </span>' + esc(c.replyTo);
+            return '<div class="x-comment"><span class="x-comment-name">' + nameHtml + '</span><span class="x-comment-text">' + esc(c.text) + '</span></div>';
           }).join('') +
         '</div>' +
         '<button type="button" class="x-comment-toggle" data-toggle-comments="' + idx + '">展开' + comments.length + '条评论</button>' +
@@ -3111,7 +3156,7 @@ button, input { font: inherit; color: inherit; }
       '<div class="x-post-main">' +
         (p.pinned ? '<div class="x-pinned"><span class="x-pin-icon">📌</span><span>置顶</span></div>' : '') +
         '<div class="x-post-head"><span class="x-name">' + esc(p.name) + '</span><span class="x-handle">' + esc(p.handle) + '</span><span class="x-time">· ' + esc(p.time) + '</span></div>' +
-        (p.text ? '<p class="x-post-body">' + esc(p.text) + '</p>' : '') +
+        (p.text ? '<p class="x-post-body">' + esc(p.text).replace(/\n/g, '<br>') + '</p>' : '') +
         extra +
         '<div class="x-actions">' + actions + '</div>' +
         commentsHtml +
@@ -3131,13 +3176,34 @@ button, input { font: inherit; color: inherit; }
       });
     });
   }
+  function renderForumFeed(tab) {
+    var posts = tab === 'following' ? FORUM_FOLLOWING_POSTS : FORUM_POSTS;
+    var feed = posts.map(function (p, i) { return forumPost(p, (tab === 'following' ? 'f' : 'r') + i); }).join('');
+    return '<div class="x-feed">' + feed + '</div>';
+  }
+  function bindForumTabs(root) {
+    root.querySelectorAll('.x-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        root.querySelectorAll('.x-tab').forEach(function (t) { t.classList.remove('is-active'); });
+        tab.classList.add('is-active');
+        var which = tab.getAttribute('data-forum-tab') || 'recommend';
+        var feedWrap = root.querySelector('.x-feed');
+        if (feedWrap) {
+          var posts = which === 'following' ? FORUM_FOLLOWING_POSTS : FORUM_POSTS;
+          feedWrap.innerHTML = posts.map(function (p, i) { return forumPost(p, (which === 'following' ? 'f' : 'r') + i); }).join('');
+          bindForumComments(root);
+          feedWrap.scrollTop = 0;
+        }
+      });
+    });
+  }
   var FORUM_HTML =
     '<div class="x-forum">' +
       '<div class="x-tabs">' +
-        '<button type="button" class="x-tab is-active">为你推荐</button>' +
-        '<button type="button" class="x-tab">正在关注</button>' +
+        '<button type="button" class="x-tab is-active" data-forum-tab="recommend">为你推荐</button>' +
+        '<button type="button" class="x-tab" data-forum-tab="following">正在关注</button>' +
       '</div>' +
-      '<div class="x-feed">' + FORUM_POSTS.map(function (p, i) { return forumPost(p, i); }).join('') + '</div>' +
+      renderForumFeed('recommend') +
       '<button type="button" class="x-compose" aria-label="新建帖子">' +
         xIcon('<path d="M31 6c-9 1-17 9-19 19l-2 8 8-2c10-2 18-10 19-19-1-4-2-6-6-6z"/><path d="M28 12L14 26"/>') +
       '</button>' +
@@ -3180,12 +3246,7 @@ button, input { font: inherit; color: inherit; }
     privacyAppBody.className = 'privacy-app-body ' + (name === 'forum' ? 'body-forum' : 'body-notes');
     privacyAppBody.innerHTML = name === 'forum' ? FORUM_HTML : NOTES_HTML;
     if (name === 'forum') {
-      privacyAppBody.querySelectorAll('.x-tab').forEach(function (tab) {
-        tab.addEventListener('click', function () {
-          privacyAppBody.querySelectorAll('.x-tab').forEach(function (t) { t.classList.remove('is-active'); });
-          tab.classList.add('is-active');
-        });
-      });
+      bindForumTabs(privacyAppBody);
       bindForumComments(privacyAppBody);
     }
     privacyAppView.hidden = false;
