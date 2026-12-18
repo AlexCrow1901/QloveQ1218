@@ -627,6 +627,18 @@ button, input { font: inherit; color: inherit; }
 .x-dm-empty-title { margin:0 0 8px; font-size:24px; color:#E7DECC; font-weight:400; }
 .x-dm-empty p { margin:0; }
 
+/* DM detail */
+.x-dm-detail { flex:1; min-height:0; display:flex; flex-direction:column; background:#141312; }
+.x-dm-detail-bar { display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid #2A2725; min-height:52px; }
+.x-dm-back { border:0; background:none; color:#E7DECC; font-size:22px; line-height:1; padding:6px 8px; cursor:pointer; font-family:inherit; }
+.x-dm-detail-name { font-size:17px; color:#E7DECC; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.x-dm-thread { flex:1; min-height:0; overflow-y:auto; padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:10px; }
+.x-dm-msg { max-width:78%; padding:10px 14px; border-radius:18px; font-size:15px; line-height:1.6; word-break:break-word; }
+.x-dm-msg.them { align-self:flex-start; background:#2A2826; color:#E7DECC; border-bottom-left-radius:4px; }
+.x-dm-msg.me { align-self:flex-end; background:#6B6255; color:#F5F0E6; border-bottom-right-radius:4px; }
+.x-dm-detail-empty { margin:auto; color:#8A8171; font-size:14px; }
+
+
 
 /* 笔记：常见笔记 App 列表样式（搜索栏 + 笔记列表 + 底部新建栏），适配 ink */
 .notes-app { display: flex; flex-direction: column; height: 100%; min-height: 0; color: #E7DECC; }
@@ -3202,17 +3214,101 @@ button, input { font: inherit; color: inherit; }
     var feed = posts.map(function (p, i) { return forumPost(p, (tab === 'following' ? 'f' : 'r') + i); }).join('');
     return '<div class="x-feed">' + feed + '</div>';
   }
+  var FORUM_DMS = [
+    {
+      id: 'dm1',
+      name: '林间客',
+      handle: '@linjianke',
+      time: '2小时前',
+      messages: [
+        { from: 'them', text: '你好，现在还接委托吗？' }
+      ]
+    },
+    {
+      id: 'dm2',
+      name: '求带新人',
+      handle: '@qiudai_xinren',
+      time: '昨天',
+      messages: [
+        { from: 'them', text: '大佬求带，话说你这边卖符纸不？' }
+      ]
+    },
+    {
+      id: 'dm3',
+      name: '同路人',
+      handle: '@tongluren',
+      time: '昨天',
+      messages: [
+        { from: 'me', text: '你好，刚刚看见你的评论，你的爱人也是异次元的吗？请问可以交流一下吗？' },
+        { from: 'them', text: '可以' },
+        { from: 'me', text: '我家爱人最近身体不舒服，不知道怎么才能帮上她。我看见你的主页日常，跨次元也可以输送能量吗？' },
+        { from: 'them', text: '可以的，但是需要熟练度，而且不一定能帮得上。你需要教程的话，我待会发你一份，之前整理过。' },
+        { from: 'me', text: '好，感谢！麻烦你了' }
+      ]
+    },
+    {
+      id: 'dm4',
+      name: '蹲链接的猫',
+      handle: '@dunlianjie',
+      time: '3天前',
+      messages: [
+        { from: 'them', text: '大侠你好！你有跨次元恋爱论坛链接不？蹲蹲' }
+      ]
+    }
+  ];
+
   function renderForumDM() {
     return '<div class="x-dm">' +
       '<div class="x-dm-header"><h2 class="x-dm-title">私信</h2></div>' +
       '<div class="x-dm-search"><div class="x-dm-search-box">' + xIcon('<circle cx="21" cy="21" r="12"/><path d="M30 30l10 10"/>') + '<span>搜索私信</span></div></div>' +
       '<div class="x-dm-list">' +
-        '<div class="x-dm-empty">' +
-          '<p class="x-dm-empty-title">欢迎来到你的收件箱！</p>' +
-          '<p>私信内容待定。</p>' +
-        '</div>' +
+        FORUM_DMS.map(function (dm) {
+          var last = dm.messages[dm.messages.length - 1];
+          var preview = (last ? ((last.from === 'me' ? '你：' : '') + last.text) : '暂无消息');
+          return '<div class="x-dm-row" data-dm-id="' + esc(dm.id) + '">' +
+            '<div class="x-dm-avatar">' + esc(dm.name.slice(0, 1)) + '</div>' +
+            '<div class="x-dm-main">' +
+              '<div class="x-dm-top"><span class="x-dm-name">' + esc(dm.name) + '</span><span class="x-dm-handle">' + esc(dm.handle) + '</span><span class="x-dm-time">' + esc(dm.time) + '</span></div>' +
+              '<div class="x-dm-preview">' + esc(preview) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
       '</div>' +
     '</div>';
+  }
+
+  function renderForumDMDetail(dmId) {
+    var dm = null;
+    for (var i = 0; i < FORUM_DMS.length; i++) { if (FORUM_DMS[i].id === dmId) { dm = FORUM_DMS[i]; break; } }
+    if (!dm) return renderForumDM();
+    var msgs = dm.messages.map(function (m) {
+      return '<div class="x-dm-msg ' + (m.from === 'me' ? 'me' : 'them') + '">' + esc(m.text) + '</div>';
+    }).join('');
+    return '<div class="x-dm-detail">' +
+      '<div class="x-dm-detail-bar">' +
+        '<button type="button" class="x-dm-back" data-dm-back aria-label="返回">‹</button>' +
+        '<span class="x-dm-detail-name">' + esc(dm.name) + '</span>' +
+      '</div>' +
+      '<div class="x-dm-thread">' + (msgs || '<div class="x-dm-detail-empty">暂无消息</div>') + '</div>' +
+    '</div>';
+  }
+
+  function bindForumDM(root) {
+    root.querySelectorAll('[data-dm-id]').forEach(function (row) {
+      row.addEventListener('click', function () {
+        var id = row.getAttribute('data-dm-id');
+        var main = root.querySelector('[data-forum-main]');
+        if (!main) return;
+        main.innerHTML = renderForumDMDetail(id);
+        var back = main.querySelector('[data-dm-back]');
+        if (back) back.addEventListener('click', function () {
+          main.innerHTML = renderForumDM();
+          bindForumDM(root);
+        });
+        var thread = main.querySelector('.x-dm-thread');
+        if (thread) thread.scrollTop = thread.scrollHeight;
+      });
+    });
   }
   function renderForumMain(view, tab) {
     if (view === 'dm') return renderForumDM();
@@ -3251,6 +3347,7 @@ button, input { font: inherit; color: inherit; }
         if (!main) return;
         if (nav === 'dm') {
           main.innerHTML = renderForumDM();
+          bindForumDM(root);
         } else if (nav === 'home') {
           main.innerHTML = renderForumMain('feed', 'recommend');
           bindForumTabs(root);
