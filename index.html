@@ -1689,7 +1689,6 @@ button, input { font: inherit; color: inherit; }
 
   var WX_TAB_ICONS = {
     chats: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4c-4.4 0-8 2.9-8 6.5 0 2 1.2 3.8 3.1 5l-.8 2.8 3.2-1.6c.8.2 1.6.3 2.5.3 4.4 0 8-2.9 8-6.5S16.4 4 12 4z"/></svg>',
-    contacts: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="2.5"/><path d="M3.5 19c0-2.8 2.5-5 5.5-5s5.5 2.2 5.5 5"/><path d="M16 11h5M18.5 8.5v5"/></svg>',
     discover: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><polygon points="15.5,8.5 13.7,13.7 8.5,15.5 10.3,10.3" fill="currentColor" stroke="none"/></svg>',
     me: '<svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>'
   };
@@ -1697,7 +1696,6 @@ button, input { font: inherit; color: inherit; }
   function wxTabbar(active) {
     var items = [
       { id: 'chats', label: '微信' },
-      { id: 'contacts', label: '通讯录' },
       { id: 'discover', label: '发现' },
       { id: 'me', label: '我' }
     ];
@@ -1817,31 +1815,24 @@ button, input { font: inherit; color: inherit; }
     appBack.onclick = function () { appBack.onclick = closeApp; wxTab = 'chats'; renderWxChats(); };
   }
 
-  function renderWxContacts() {
-    appBack.onclick = closeApp;
+  function discoverRow(icon, color, label, action) {
+    var tag = action ? 'button type="button"' : 'div';
+    var attr = action ? ' data-wx-action="' + action + '"' : '';
+    var style = action ? ' style="width:100%;background:#fff;border:0;font:inherit;text-align:left;cursor:pointer;"' : '';
+    return '<' + tag + ' class="wx-discover-row"' + attr + style + '><span class="wx-disc-ico" style="color:' + color + '">' + icon + '</span><span>' + label + '</span><span class="wx-disc-arrow">›</span></' + (action ? 'button' : 'div') + '>';
+  }
+
+  function renderWxSubpage(title, bodyHtml, backTab) {
+    appBack.onclick = function () { appBack.onclick = closeApp; wxTab = backTab; renderWechat(); };
     appFooter.hidden = true;
     appFooter.innerHTML = '';
     appBody.style.paddingBottom = '';
     appView.className = 'app-view app-wechat';
-    appTitle.textContent = '通讯录';
+    appTitle.textContent = title;
     appBarTail.textContent = '';
-    var html = '<div class="wx-search">搜索</div>' +
-      '<div class="wx-contact-row"><span class="wx-contact-icon orange">＋</span><span>新的朋友</span></div>' +
-      '<div class="wx-contact-row"><span class="wx-contact-icon green">群</span><span>群聊</span></div>' +
-      '<div class="wx-contact-row"><span class="wx-contact-icon blue">签</span><span>标签</span></div>' +
-      '<div class="wx-contact-row"><span class="wx-contact-icon blue">众</span><span>公众号</span></div>' +
-      '<div class="wx-section">联系人</div>' +
-      '<div class="wx-contact-row"><span class="wx-avatar">待</span><span>（待填充）</span></div>' +
-      wxTabbar('contacts') +
-      '<div class="wx-index">' + '↑☆ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>';
-    appBody.innerHTML = html;
+    appBody.innerHTML = bodyHtml;
     appBody.scrollTop = 0;
     appView.hidden = false;
-    bindWxNav();
-  }
-
-  function discoverRow(icon, color, label) {
-    return '<div class="wx-discover-row"><span class="wx-disc-ico" style="color:' + color + '">' + icon + '</span><span>' + label + '</span><span class="wx-disc-arrow">›</span></div>';
   }
 
   function renderWxDiscover() {
@@ -1853,7 +1844,7 @@ button, input { font: inherit; color: inherit; }
     appTitle.textContent = '发现';
     appBarTail.textContent = '';
     var html = '<div class="wx-gap"></div>' +
-      discoverRow('◉', '#5B6B91', '朋友圈') +
+      discoverRow('◉', '#5B6B91', '朋友圈', 'moments') +
       '<div class="wx-gap"></div>' +
       discoverRow('▶', '#E6A23C', '视频号') +
       discoverRow('◎', '#FA5151', '直播') +
@@ -1872,10 +1863,21 @@ button, input { font: inherit; color: inherit; }
     appBody.scrollTop = 0;
     appView.hidden = false;
     bindWxNav();
+    appBody.querySelectorAll('[data-wx-action]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var action = btn.getAttribute('data-wx-action');
+        if (action === 'moments') {
+          renderWxSubpage('朋友圈', '<div class="wx-chat-empty">内容待定</div>', 'discover');
+        }
+      });
+    });
   }
 
-  function meRow(icon, color, label) {
-    return '<div class="wx-me-row"><span class="wx-disc-ico" style="color:' + color + ';width:24px;text-align:center;font-size:20px">' + icon + '</span><span>' + label + '</span><span class="wx-disc-arrow">›</span></div>';
+  function meRow(icon, color, label, action) {
+    var tag = action ? 'button type="button"' : 'div';
+    var attr = action ? ' data-wx-action="' + action + '"' : '';
+    var style = action ? ' style="width:100%;background:#fff;border:0;font:inherit;text-align:left;cursor:pointer;"' : '';
+    return '<' + tag + ' class="wx-me-row"' + attr + style + '><span class="wx-disc-ico" style="color:' + color + ';width:24px;text-align:center;font-size:20px">' + icon + '</span><span>' + label + '</span><span class="wx-disc-arrow">›</span></' + (action ? 'button' : 'div') + '>';
   }
 
   function renderWxMe() {
@@ -1890,14 +1892,13 @@ button, input { font: inherit; color: inherit; }
       '<img class="wx-me-avatar" src="./assets/me-avatar.png" alt="头像">' +
       '<div class="wx-me-main">' +
         '<p class="wx-me-name">别选物理，快逃</p>' +
-        '<p class="wx-me-id"><span>微信号：待填充</span><span class="wx-disc-arrow">›</span></p>' +
       '</div>' +
     '</div>' +
     '<div class="wx-gap"></div>' +
-    meRow('＋', '#07C160', '服务') +
+    meRow('＋', '#07C160', '账单', 'bill') +
     '<div class="wx-gap"></div>' +
     meRow('▣', '#E6A23C', '收藏') +
-    meRow('◻', '#576B95', '朋友圈') +
+    meRow('◻', '#576B95', '朋友圈', 'moments') +
     meRow('卡', '#2782D7', '卡包') +
     meRow('☺', '#E6A23C', '表情') +
     '<div class="wx-gap"></div>' +
@@ -1907,6 +1908,16 @@ button, input { font: inherit; color: inherit; }
     appBody.scrollTop = 0;
     appView.hidden = false;
     bindWxNav();
+    appBody.querySelectorAll('[data-wx-action]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var action = btn.getAttribute('data-wx-action');
+        if (action === 'moments') {
+          renderWxSubpage('朋友圈', '<div class="wx-chat-empty">内容待定</div>', 'me');
+        } else if (action === 'bill') {
+          renderWxSubpage('账单', '<div class="wx-chat-empty">内容待定</div>', 'me');
+        }
+      });
+    });
   }
 
   function bindWxNav() {
@@ -1920,7 +1931,6 @@ button, input { font: inherit; color: inherit; }
 
   function renderWechat() {
     appBack.onclick = closeApp;
-    if (wxTab === 'contacts') return renderWxContacts();
     if (wxTab === 'discover') return renderWxDiscover();
     if (wxTab === 'me') return renderWxMe();
     return renderWxChats();
@@ -1930,7 +1940,7 @@ button, input { font: inherit; color: inherit; }
   var APPS = {
     wechat: {
       title: '微信', tail: '＋',
-      body: rows(4, false) + tabbar(['微信', '通讯录', '发现', '我'], 0)
+      body: ''
     },
     message: {
       title: '信息', tail: '＋',
